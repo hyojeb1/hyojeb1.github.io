@@ -121,7 +121,7 @@ node scripts/check_home_browser.mjs
 
 기존 Pages workflow 하나를 유지한다. 여행 생성·회귀 검사 다음에 홈 로직·리소스 검사를
 실행하고, allowlist만 `_site/`로 복사해 Pages artifact를 만든다.
-공개 경로는 index.html, style.css, home/, portfolio/, assets/, works/, chess/, travel/뿐이다.
+공개 경로는 index.html, style.css, home/, portfolio/, assets/, works/, chess/, travel/, rsvp/뿐이다.
 Playground/, data/, docs/, scripts/와 저장소 관리 파일은 artifact에 들어가지 않는다.
 패키징은 비어 있는 출력 폴더를 요구하며 기존 파일을 삭제하거나 덮어쓰지 않는다.
 

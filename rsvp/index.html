@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f6f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#131315" media="(prefers-color-scheme: dark)">
+<meta name="description" content="한글을 지원하는 RSVP 속독 리더">
+<title>Korean RSVP</title>
+<style>
+  :root {
+    --bg: #f7f6f3; --panel: #ffffff; --text: #1d1d1f; --muted: #6b6b70; --faint: #dcdad5;
+    --accent: #d9480f; --hl: #ffe8a3;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #131315; --panel: #1d1d20; --text: #ececee; --muted: #9a9aa2; --faint: #34343a;
+      --accent: #ff8a4c; --hl: #4d3d0f;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+    display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button, select, input { touch-action: manipulation; }
+  button, select {
+    font: inherit; font-size: 13px; background: var(--panel); color: var(--text);
+    border: 1px solid var(--faint); border-radius: 8px; padding: 6px 10px; cursor: pointer;
+  }
+  button:hover, select:hover { border-color: var(--muted); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; min-width: 92px; font-weight: 600; }
+
+  header { display: flex; gap: 8px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--faint); flex-wrap: wrap; }
+  header h1 { font-size: 15px; margin: 0 6px 0 0; }
+  .doc { color: var(--muted); font-size: 13px; flex: 1; min-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #sections { max-width: 260px; }
+
+  main {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; gap: 22px;
+    touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: pointer;   /* 탭: 재생/정지, 좌우 스와이프: 문장 이동 */
+  }
+  .section { color: var(--muted); font-size: 14px; min-height: 20px; text-align: center; }
+  .stage { width: min(960px, 100%); position: relative; padding: 30px 0; border-top: 1px solid var(--faint); border-bottom: 1px solid var(--faint); }
+  .stage::before, .stage::after { content: ""; position: absolute; left: 50%; width: 2px; height: 12px; background: var(--accent); transform: translateX(-1px); }
+  .stage::before { top: 0; } .stage::after { bottom: 0; }
+  .word {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    font-size: var(--size, 56px); line-height: 1.25; font-weight: 500; white-space: pre; min-height: 1.25em;
+  }
+  .pre { text-align: right; overflow: visible; }
+  .piv { color: var(--accent); font-weight: 700; }
+  .context { width: min(960px, 100%); font-size: 18px; line-height: 1.8; color: var(--muted); min-height: 3.6em; text-align: center; }
+  .context span { cursor: pointer; border-radius: 4px; padding: 1px 2px; }
+  .context span:hover { color: var(--text); }
+  .context span.cur { background: var(--hl); color: var(--text); }
+  body.playing .context { visibility: hidden; }
+
+  footer { border-top: 1px solid var(--faint); padding: 10px 16px calc(14px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 10px; }
+  #seek { width: 100%; accent-color: var(--accent); }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .row label { display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); }
+  .row input[type=range] { width: 120px; accent-color: var(--accent); }
+  .val { min-width: 54px; color: var(--text); font-variant-numeric: tabular-nums; }
+  .status { margin-left: auto; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .help { font-size: 12px; color: var(--muted); }
+  kbd { border: 1px solid var(--faint); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; font-family: inherit; font-size: 11px; }
+
+  dialog { border: 1px solid var(--faint); border-radius: 12px; background: var(--panel); color: var(--text); width: min(720px, calc(100% - 32px)); padding: 16px; }
+  dialog::backdrop { background: rgba(0,0,0,.4); }
+  dialog textarea { width: 100%; height: 50vh; font: inherit; font-size: 15px; background: var(--bg); color: var(--text); border: 1px solid var(--faint); border-radius: 8px; padding: 10px; resize: vertical; }
+  dialog .row { justify-content: flex-end; margin-top: 10px; }
+
+  .drop { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,.45); color: #fff; font-size: 22px; z-index: 10; pointer-events: none; }
+  body.dragging .drop { display: flex; }
+  .toast { position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 8px 14px; border-radius: 8px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+
+  .help-touch { display: none; }
+  @media (pointer: coarse) {
+    .help-keys { display: none; }
+    .help-touch { display: block; }
+  }
+  @media (max-width: 600px) {
+    header { padding: 8px 12px; }
+    header h1 { display: none; }
+    main { padding: 12px; gap: 16px; }
+    .context { font-size: 16px; }
+    footer { padding-left: 12px; padding-right: 12px; }
+    #prevBtn, #nextBtn { flex: 1; }
+    #playBtn { flex: 1.3; }
+    .row label { flex: 1 1 140px; }
+    .row input[type=range] { flex: 1; width: auto; min-width: 0; }
+    .status { margin-left: 0; width: 100%; text-align: center; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>한글 RSVP</h1>
+  <button id="openBtn">파일 열기</button>
+  <button id="pasteBtn">붙여넣기</button>
+  <select id="sections" title="목차로 이동"></select>
+  <span class="doc" id="docName"></span>
+  <input type="file" id="fileInput" accept=".txt,.md,.text,text/plain" hidden>
+</header>
+
+<main id="main">
+  <div class="section" id="sectionLabel"></div>
+  <div class="stage">
+    <div class="word" id="word"><span class="pre"></span><span class="piv"></span><span class="post"></span></div>
+  </div>
+  <div class="context" id="context"></div>
+</main>
+
+<footer>
+  <input type="range" id="seek" min="0" max="0" value="0" aria-label="위치">
+  <div class="row">
+    <button id="prevBtn" title="이전 문장 (←)" aria-label="이전 문장">◀ 이전</button>
+    <button id="playBtn" class="primary" title="재생/정지 (Space)">▶ 재생</button>
+    <button id="nextBtn" title="다음 문장 (→)" aria-label="다음 문장">다음 ▶</button>
+    <label>속도 <input type="range" id="wpm" min="80" max="800" step="10"> <span class="val" id="wpmVal"></span></label>
+    <label>글자 <input type="range" id="size" min="24" max="110" step="2"> <span class="val" id="sizeVal"></span></label>
+    <span class="status" id="status"></span>
+  </div>
+  <div class="help help-keys"><kbd>Space</kbd> 재생/정지 · <kbd>←</kbd><kbd>→</kbd> 문장 이동 · <kbd>↑</kbd><kbd>↓</kbd> 속도 · <kbd>Home</kbd> 처음으로 · 화면 클릭으로도 재생/정지 · 멈추면 현재 문장이 보이고, 단어를 누르면 그 위치로 이동</div>
+  <div class="help help-touch">화면 탭: 재생/정지 · 좌우로 밀기: 문장 이동 · 멈추면 보이는 문장에서 단어를 누르면 그 위치로 이동</div>
+</footer>
+
+<dialog id="pasteDlg">
+  <textarea id="pasteArea" placeholder="읽을 글을 붙여 넣으세요"></textarea>
+  <div class="row">
+    <button id="pasteCancel">취소</button>
+    <button id="pasteOk" class="primary">읽기</button>
+  </div>
+</dialog>
+
+<div class="drop">txt 파일을 놓으세요</div>
+<div class="toast" id="toast"></div>
+
+<!-- 순수 함수 (node 테스트에서 이 블록만 떼어 실행) -->
+<script id="core">
+const LETTER = /[\p{L}\p{N}]/u;              // 한글 포함 모든 언어의 글자·숫자
+const SENT_END = /[.?!。？！…]["'”’)\]]*$/;
+const PAUSE = /[,;:·、，]["'”’)\]]*$/;
+const LIST_NUM = /^(\d+|[가-힣A-Za-z])[.)]$/;  // "1." "가." 같은 번호는 문장 끝이 아님
+const HEADING = /^(\d+\s*장[.\s]|\d+[.)]\s|제\s*\d+\s*[장절]|#{1,6}\s)/;
+
+function letterCount(w) { let n = 0; for (const ch of w) if (LETTER.test(ch)) n++; return n; }
+
+// 강조 글자 위치: 글자 수의 약 35% 지점 (한글 어절은 짧아서 영어 Spritz 규칙보다 앞쪽)
+function pivotIndex(w) {
+  const chars = [...w];
+  const letters = [];
+  chars.forEach((ch, i) => { if (LETTER.test(ch)) letters.push(i); });
+  if (!letters.length) return Math.floor((chars.length - 1) / 2);
+  return letters[Math.round((letters.length - 1) * 0.35)];
+}
+
+function splitWord(w) {
+  const chars = [...w];
+  const p = pivotIndex(w);
+  return { pre: chars.slice(0, p).join(''), piv: chars[p] || '', post: chars.slice(p + 1).join('') };
+}
+
+// 단어별 표시 시간 배수 (1 = 60000/wpm ms)
+function multiplier(t) {
+  let m = 1;
+  const n = letterCount(t.w);
+  if (n >= 6) m += 0.25;
+  if (n >= 9) m += 0.35;
+  if (t.end) m += 1.3;
+  else if (t.comma) m += 0.5;
+  else if (t.line) m += 0.8;
+  if (t.para) m += 0.8;
+  if (t.heading && t.line) m += 1.2;
+  return m;
+}
+
+function parse(text) {
+  text = String(text).replace(/^﻿/, '').replace(/\r\n?/g, '\n');
+  const words = [], sections = [];
+  for (const raw of text.split('\n')) {
+    const line = raw.trim();
+    if (!line) { if (words.length) words[words.length - 1].para = true; continue; }
+    const heading = HEADING.test(line) && line.length <= 60;
+    if (heading) sections.push({ title: line.replace(/^#+\s*/, '').replace(/[.\s]+$/, ''), index: words.length });
+    const toks = line.split(/\s+/).filter(Boolean);
+    toks.forEach((w, k) => {
+      const t = { w, line: k === toks.length - 1, para: false, heading, end: false, comma: false };
+      if (heading && !t.line) { /* 제목 줄은 줄 끝에서만 끊음 ("1장. 데이터 …") */ }
+      else if (SENT_END.test(w) && !(k === 0 && LIST_NUM.test(w))) t.end = true;
+      else if (PAUSE.test(w)) t.comma = true;
+      words.push(t);
+    });
+  }
+  // 문장 시작 위치: 문장 끝 또는 줄 끝 다음 단어
+  const starts = [0];
+  words.forEach((t, i) => { if ((t.end || t.line) && i + 1 < words.length) starts.push(i + 1); });
+  // 남은 시간 계산용 누적 배수 (suffix[i] = i..끝 배수 합)
+  const suffix = new Float64Array(words.length + 1);
+  for (let i = words.length - 1; i >= 0; i--) { words[i].m = multiplier(words[i]); suffix[i] = suffix[i + 1] + words[i].m; }
+  return { words, starts, sections, suffix };
+}
+
+// i가 속한 문장의 [시작, 끝) 범위
+function sentenceRange(doc, i) {
+  const s = doc.starts;
+  let lo = 0, hi = s.length - 1;
+  while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (s[mid] <= i) lo = mid; else hi = mid - 1; }
+  return [s[lo], lo + 1 < s.length ? s[lo + 1] : doc.words.length];
+}
+
+function sectionAt(doc, i) {
+  let cur = null;
+  for (const s of doc.sections) { if (s.index <= i) cur = s; else break; }
+  return cur;
+}
+
+if (typeof module !== 'undefined') module.exports = { parse, pivotIndex, splitWord, sentenceRange, sectionAt, letterCount };
+</script>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const WELCOME = `한글 RSVP 리더입니다.
+txt 파일을 이 화면에 끌어다 놓거나, 파일 열기 버튼을 누르세요.
+스페이스 키로 재생하고 멈춥니다.
+왼쪽과 오른쪽 화살표 키로 문장 단위로 이동합니다.
+위쪽과 아래쪽 화살표 키로 속도를 바꿉니다.
+멈추면 아래에 현재 문장 전체가 보입니다. 단어를 누르면 그 위치로 이동합니다.
+읽던 위치는 파일마다 자동으로 저장됩니다.`;
+
+const S = { doc: null, i: 0, playing: false, timer: null, name: '', key: '', wpm: 250, size: 56 };
+
+function load(k) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch { return null; } }
+function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } }
+
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+function fmtTime(ms) {
+  const s = Math.max(0, Math.round(ms / 1000)), m = Math.floor(s / 60);
+  return m ? `${m}분 ${s % 60}초` : `${s}초`;
+}
+
+function openText(name, text, { remember = true } = {}) {
+  stop();
+  const doc = parse(text);
+  if (!doc.words.length) { toast('읽을 내용이 없습니다'); return; }
+  S.doc = doc; S.name = name;
+  S.key = 'krsvp:pos:' + name + ':' + text.length;
+  S.i = Math.min(load(S.key) || 0, doc.words.length - 1);
+  if (remember && !save('krsvp:last', { name, text })) toast('파일이 커서 다음 실행 때 자동으로 열리지는 않습니다');
+  $('docName').textContent = name;
+  $('seek').max = doc.words.length - 1;
+  const sel = $('sections');
+  sel.innerHTML = '';
+  sel.hidden = !doc.sections.length;
+  const ph = document.createElement('option'); ph.textContent = '목차'; ph.value = ''; sel.appendChild(ph);
+  doc.sections.forEach((s) => { const o = document.createElement('option'); o.value = s.index; o.textContent = s.title; sel.appendChild(o); });
+  if (S.i > 0) toast(`이어 읽기: ${S.i + 1}번째 어절부터`);
+  render();
+}
+
+function renderContext() {
+  const ctx = $('context');
+  ctx.innerHTML = '';
+  const [a, b] = sentenceRange(S.doc, S.i);
+  for (let k = a; k < b; k++) {
+    const sp = document.createElement('span');
+    sp.textContent = S.doc.words[k].w;
+    sp.dataset.i = k;
+    if (k === S.i) sp.className = 'cur';
+    ctx.appendChild(sp);
+    ctx.appendChild(document.createTextNode(' '));
+  }
+}
+
+function render() {
+  if (!S.doc) return;
+  const n = S.doc.words.length;
+  const t = S.doc.words[S.i];
+  const p = splitWord(t.w);
+  const [pre, piv, post] = $('word').children;
+  pre.textContent = p.pre; piv.textContent = p.piv; post.textContent = p.post;
+  const sec = sectionAt(S.doc, S.i);
+  $('sectionLabel').textContent = sec ? sec.title : '';
+  $('seek').value = S.i;
+  const remain = (S.doc.suffix[S.i] * 60000) / S.wpm;
+  $('status').textContent = `${S.i + 1} / ${n} 어절 · ${Math.round(((S.i + 1) / n) * 100)}% · 남은 시간 ${fmtTime(remain)}`;
+  if (!S.playing) renderContext();
+}
+
+function tick(first) {
+  render();
+  const t = S.doc.words[S.i];
+  const ms = (t.m * 60000) / S.wpm + (first ? 350 : 0);
+  S.timer = setTimeout(() => {
+    if (S.i >= S.doc.words.length - 1) { stop(); toast('끝까지 읽었습니다'); return; }
+    S.i++;
+    if (S.i % 20 === 0) save(S.key, S.i);
+    tick(false);
+  }, ms);
+}
+
+// 재생 중 화면 꺼짐 방지 (지원하는 브라우저에서만)
+let wakeLock = null;
+async function holdScreen(on) {
+  try {
+    if (on && 'wakeLock' in navigator && !wakeLock) {
+      wakeLock = await navigator.wakeLock.request('screen');
+      wakeLock.addEventListener('release', () => { wakeLock = null; });
+    } else if (!on && wakeLock) { await wakeLock.release(); wakeLock = null; }
+  } catch { wakeLock = null; }
+}
+
+function play() {
+  if (!S.doc || S.playing) return;
+  if (S.i >= S.doc.words.length - 1) S.i = 0;
+  S.playing = true;
+  document.body.classList.add('playing');
+  $('playBtn').textContent = '❚❚ 정지';
+  holdScreen(true);
+  tick(true);
+}
+
+function stop() {
+  clearTimeout(S.timer);
+  if (!S.playing) return;
+  S.playing = false;
+  document.body.classList.remove('playing');
+  $('playBtn').textContent = '▶ 재생';
+  holdScreen(false);
+  save(S.key, S.i);
+  render();
+}
+
+function toggle() { S.playing ? stop() : play(); }
+
+function jump(i) {
+  if (!S.doc) return;
+  S.i = Math.max(0, Math.min(S.doc.words.length - 1, i));
+  save(S.key, S.i);
+  if (S.playing) { clearTimeout(S.timer); tick(true); } else render();
+}
+
+function prevSentence() {
+  const [a] = sentenceRange(S.doc, S.i);
+  if (S.i - a > 1) jump(a);                       // 문장 중간이면 그 문장 처음으로
+  else if (a > 0) jump(sentenceRange(S.doc, a - 1)[0]);
+  else jump(0);
+}
+function nextSentence() {
+  const [, b] = sentenceRange(S.doc, S.i);
+  if (b < S.doc.words.length) jump(b);
+}
+
+function setWpm(v) {
+  S.wpm = Math.max(80, Math.min(800, v));
+  $('wpm').value = S.wpm; $('wpmVal').textContent = S.wpm + ' wpm';
+  save('krsvp:settings', { wpm: S.wpm, size: S.size });
+  if (!S.playing) render();
+}
+function setSize(v) {
+  S.size = v;
+  $('size').value = v; $('sizeVal').textContent = v + 'px';
+  document.documentElement.style.setProperty('--size', v + 'px');
+  save('krsvp:settings', { wpm: S.wpm, size: S.size });
+}
+
+async function readFile(f) {
+  if (!f) return;
+  if (/\.(pdf|docx?|hwp)$/i.test(f.name)) { toast('txt 파일만 열 수 있습니다'); return; }
+  const buf = await f.arrayBuffer();
+  let text;
+  try { text = new TextDecoder('utf-8', { fatal: true }).decode(buf); }
+  catch { text = new TextDecoder('euc-kr').decode(buf); }   // 메모장 ANSI(CP949) 저장 파일 대응
+  openText(f.name, text);
+}
+
+// ---- 이벤트
+$('openBtn').onclick = () => $('fileInput').click();
+$('fileInput').onchange = (e) => { readFile(e.target.files[0]); e.target.value = ''; };
+$('pasteBtn').onclick = () => { stop(); $('pasteDlg').showModal(); $('pasteArea').focus(); };
+$('pasteCancel').onclick = () => $('pasteDlg').close();
+$('pasteOk').onclick = () => {
+  const text = $('pasteArea').value;
+  if (!text.trim()) return;
+  const first = text.trim().split('\n')[0].slice(0, 40);
+  $('pasteDlg').close(); $('pasteArea').value = '';
+  openText('붙여넣기: ' + first, text);
+};
+$('playBtn').onclick = toggle;
+$('prevBtn').onclick = prevSentence;
+$('nextBtn').onclick = nextSentence;
+$('seek').oninput = (e) => jump(+e.target.value);
+$('wpm').oninput = (e) => setWpm(+e.target.value);
+$('size').oninput = (e) => setSize(+e.target.value);
+$('sections').onchange = (e) => { if (e.target.value !== '') jump(+e.target.value); e.target.value = ''; };
+$('context').onclick = (e) => { if (e.target.dataset.i) jump(+e.target.dataset.i); };
+
+document.addEventListener('keydown', (e) => {
+  if (e.target.closest('textarea, dialog') || e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key;
+  if (k === ' ') toggle();
+  else if (k === 'ArrowLeft') prevSentence();
+  else if (k === 'ArrowRight') nextSentence();
+  else if (k === 'ArrowUp') setWpm(S.wpm + 10);
+  else if (k === 'ArrowDown') setWpm(S.wpm - 10);
+  else if (k === 'Home') jump(0);
+  else return;
+  e.preventDefault();
+});
+
+// 화면 탭: 재생/정지 · 좌우 스와이프: 문장 이동 (마우스 클릭도 동일)
+let touchStart = null;
+$('main').addEventListener('pointerdown', (e) => {
+  if (!e.isPrimary || e.button > 0) return;
+  touchStart = { x: e.clientX, y: e.clientY, t: Date.now() };
+});
+$('main').addEventListener('pointercancel', () => { touchStart = null; });
+$('main').addEventListener('pointerup', (e) => {
+  if (!touchStart || !e.isPrimary) return;
+  const dx = e.clientX - touchStart.x, dy = e.clientY - touchStart.y, dt = Date.now() - touchStart.t;
+  touchStart = null;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5 && dt < 800) {
+    dx < 0 ? nextSentence() : prevSentence();
+  } else if (Math.hypot(dx, dy) < 12 && dt < 500 && !e.target.closest('.context span')) {
+    toggle();
+  }
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') stop();                       // 앱 전환 시 자동 정지
+});
+
+let dragDepth = 0;
+document.addEventListener('dragenter', (e) => { e.preventDefault(); dragDepth++; document.body.classList.add('dragging'); });
+document.addEventListener('dragleave', () => { if (--dragDepth <= 0) { dragDepth = 0; document.body.classList.remove('dragging'); } });
+document.addEventListener('dragover', (e) => e.preventDefault());
+document.addEventListener('drop', (e) => {
+  e.preventDefault(); dragDepth = 0; document.body.classList.remove('dragging');
+  readFile(e.dataTransfer.files[0]);
+});
+window.addEventListener('beforeunload', () => { if (S.doc) save(S.key, S.i); });
+
+// ---- 시작
+const st = load('krsvp:settings') || {};
+setWpm(st.wpm || 250);
+// 기본 글자 크기: 화면 너비의 약 11% (폰 40px 안팎, 데스크톱 56px)
+setSize(st.size || Math.max(32, Math.min(56, Math.round(window.innerWidth * 0.11 / 2) * 2)));
+const last = load('krsvp:last');
+if (last && last.text) openText(last.name, last.text, { remember: false });
+else openText('안내', WELCOME, { remember: false });
+</script>
+</body>
+</html>

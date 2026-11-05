@@ -14,6 +14,7 @@ assets/        profile.jpg, *.mp4, *-poster.jpg, resume.pdf
 works/         프로젝트 상세 페이지
 chess/         Chess Insights (아래)
 travel/        여행 사진첩 (아래). 생성물이지만 커밋한다
+rsvp/          한글 RSVP 속독 리더. 단일 index.html, 의존성 없음
 scripts/       Chess.com 데이터 갱신, travel 빌드 스크립트
 data/chess/    원본 PGN과 월별 캐시 (배포되지 않는다)
 data/travel/   여행 원고 Markdown (배포되지 않는다)
