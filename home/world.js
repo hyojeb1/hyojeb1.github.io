@@ -19,12 +19,6 @@ export function createWorld(data) {
   return { width, height, start, destinations };
 }
 
-const PLACES = [
-  { title: '포트폴리오', url: '/portfolio/', description: '게임과 엔진, 그리고 만드는 도구들. 직접 만든 작업물을 모아 두었습니다.' },
-  { title: '여행', url: '/travel/', description: '다녀온 곳에서 가져온 사진과 메모. 잠깐 다른 풍경으로 떠나 보세요.' },
-  { id: 'tool', title: '도구', url: '/tool/', description: '여러 도구 모음집' },
-];
-
 // mulberry32: 시드 하나로 재현 가능한 0 이상 1 미만의 수열.
 export function mulberry32(seed) {
   let a = seed >>> 0;
@@ -37,7 +31,8 @@ export function mulberry32(seed) {
 }
 
 // 나이트 시작 칸과 장소 칸을 겹치지 않게 고른다. 같은 시드는 같은 배치를 낸다.
-export function placeWorld(seed, width = 8, height = 8) {
+// 장소의 제목·설명·URL은 호출하는 쪽이 넘긴다(원본은 index.html의 목적지 카드).
+export function placeWorld(seed, places, width = 8, height = 8) {
   const random = mulberry32(seed), used = new Set();
   const pick = () => {
     let n;
@@ -46,5 +41,5 @@ export function placeWorld(seed, width = 8, height = 8) {
     return { x: n % width, y: Math.floor(n / width) };
   };
   const start = pick();
-  return createWorld({ width, height, start, destinations: PLACES.map(place => ({ ...place, ...pick() })) });
+  return createWorld({ width, height, start, destinations: places.map(place => ({ ...place, ...pick() })) });
 }

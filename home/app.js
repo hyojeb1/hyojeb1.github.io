@@ -5,7 +5,13 @@ import { attachPointer } from './pointer.js';
 
 const $ = id => document.getElementById(id);
 // 접속할 때마다 배치가 바뀐다. ?seed=는 브라우저 검사가 배치를 고정할 때 쓴다.
-const world = placeWorld(Number(new URLSearchParams(location.search).get('seed')) || Date.now());
+// 장소 문구의 원본은 index.html의 목적지 카드다. 보드는 카드에서 읽기만 한다.
+const places = [...document.querySelectorAll('.destination-card')].map(card => ({
+  title: card.querySelector('h3').textContent,
+  description: card.querySelector('p').textContent,
+  url: card.getAttribute('href'),
+}));
+const world = placeWorld(Number(new URLSearchParams(location.search).get('seed')) || Date.now(), places);
 const board = $('board');
 const knight = $('knight');
 const travelButton = $('travel-to');

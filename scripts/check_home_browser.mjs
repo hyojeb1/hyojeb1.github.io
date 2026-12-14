@@ -9,7 +9,7 @@ import { placeWorld, squareName } from '../home/world.js';
 
 // 시드를 고정해 test_home.mjs와 같은 배치(b1 나이트, e3 포트폴리오, c6 여행, d2 Tool)로 검사한다.
 const SEED = 53865481;
-const world = placeWorld(SEED);
+const world = placeWorld(SEED, [{}, {}, {}]); // 좌표만 쓴다. 문구는 페이지의 카드에서 읽는다.
 import { shortestPath } from '../home/rules.js';
 
 const base = process.env.HYOJE_TEST_URL || 'http://127.0.0.1:8765/';
@@ -148,11 +148,11 @@ try {
   assert.equal(await evaluate("document.querySelectorAll('.rank,.file').length"), 16);
   assert.equal(await dots(), 0);
   assert.ok(await evaluate("document.querySelector('.board-details').getBoundingClientRect().left >= document.querySelector('.board-frame').getBoundingClientRect().right"));
-  const destinations = world.destinations.map(place => [place.title, place.url]);
+  const cards = await evaluate("[...document.querySelectorAll('.destination-card')].map(card => [card.querySelector('h3').textContent, card.getAttribute('href'), card.querySelector('p').textContent])");
+  const destinations = cards.map(([title, url]) => [title, url]);
   assert.deepEqual(await evaluate("[...document.querySelectorAll('.site-header nav a')].map(a => [a.textContent, a.getAttribute('href')])"), destinations);
-  assert.deepEqual(await evaluate("[...document.querySelectorAll('.destination-card')].map(card => [card.querySelector('h3').textContent, card.getAttribute('href')])"), destinations);
-  for (const place of world.destinations) {
-    assert.equal(await evaluate(`document.querySelector(${JSON.stringify(square(squareName(place)) + ' .square-place')}).textContent`), place.title);
+  for (const [i, place] of world.destinations.entries()) {
+    assert.equal(await evaluate(`document.querySelector(${JSON.stringify(square(squareName(place)) + ' .square-place')}).textContent`), cards[i][0]);
   }
   await evaluate('document.fonts.ready.then(() => true)');
   await capture('home-board-desktop');
@@ -172,8 +172,7 @@ try {
   await click(square('c3'));
   await until(async () => await position() === 'c3');
   await click(square('e3'));
-  assert.equal(await evaluate("document.getElementById('place-title').textContent"), '포트폴리오');
-  assert.equal(await evaluate("document.getElementById('page-open').getAttribute('href')"), '/portfolio/');
+  assert.deepEqual(await evaluate("[$('place-title').textContent, $('page-open').getAttribute('href'), $('place-description').textContent]".replaceAll('$(', 'document.getElementById(')), cards[0]);
   assert.equal(await position(), 'c3');
   assert.equal(await evaluate('location.pathname'), '/');
   report('clicking a destination outside the current legal moves previews it');

@@ -6,7 +6,8 @@ import { Movement } from '../home/movement.js';
 
 // check_home_browser.mjs와 같은 시드. 예전 고정 배치(b1 · e3 · c6 · d2)를 낸다.
 const TEST_SEED = 53865481;
-const world = placeWorld(TEST_SEED);
+const places = ['a', 'b', 'c'].map(title => ({ title, description: title + '!', url: '/' + title + '/' }));
+const world = placeWorld(TEST_SEED, places);
 const empty = (width = 8, height = width, extra = {}) => createWorld({ width, height, start: { x: 0, y: 0 }, ...extra });
 
 test('knight: exactly eight L offsets, with no sliding, diagonal or same-square moves', () => {
@@ -32,14 +33,13 @@ test('BFS finds the known minimum and handles the start, invalid goals and disco
 
 test('seeded placement: four distinct squares, knight off every place, all places reachable', () => {
   for (let seed = 0; seed < 1000; seed++) {
-    const w = placeWorld(seed);
+    const w = placeWorld(seed, places);
     assert.equal(new Set([w.start, ...w.destinations].map(key)).size, 4, 'seed ' + seed);
-    assert.deepEqual(w.destinations.map(place => [place.title, place.url]),
-      [['포트폴리오', '/portfolio/'], ['여행', '/travel/'], ['도구', '/tool/']]);
+    assert.deepEqual(w.destinations.map(({ x, y, ...place }) => place), places);
     for (const place of w.destinations) assert.ok(shortestPath(w, w.start, place).length > 1, 'seed ' + seed);
   }
-  assert.deepEqual(placeWorld(12345), placeWorld(12345));
-  assert.notDeepEqual(placeWorld(1), placeWorld(2));
+  assert.deepEqual(placeWorld(12345, places), placeWorld(12345, places));
+  assert.notDeepEqual(placeWorld(1, places), placeWorld(2, places));
 });
 
 test('the browser-check seed reproduces b1, e3, c6, d2 and reaches all 64 squares', () => {

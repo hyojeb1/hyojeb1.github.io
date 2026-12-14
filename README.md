@@ -56,7 +56,7 @@ node scripts/check_home_browser.mjs       홈 화면 검사 (로컬 Chrome, 아�
 JS가 없거나 모듈이 실패하면 보드는 숨긴 채 이 링크만 남는다.
 
 ```
-home/world.js     장소 데이터, 시드 배치(placeWorld), 보드 검증
+home/world.js     시드 배치(placeWorld)와 보드 검증. 장소 문구는 없다
 home/rules.js     나이트 수, BFS 최단 경로
 home/movement.js  이동 상태·경로 큐·취소. DOM에 의존하지 않는다
 home/pointer.js   마우스 드래그 앤 드롭, 우클릭 화살표·칸 강조
@@ -74,9 +74,9 @@ home/home.css     홈 전용 스타일
   "이동 중단"은 현재 착지 후 멈춘다. 페이지 이동은 패널의 링크를 눌렀을 때만 일어난다.
 - 움직임 감소 설정에서는 나이트 전환 애니메이션을 끈다.
 
-장소 추가: `home/world.js`의 `PLACES`에 `title`·`url`·`description`을 넣고, JS 없는
-경로를 위해 `index.html`의 내비·목적지 카드에도 링크를 넣는다. `scripts/test_home.mjs`의
-장소 목록도 고친다. 칸은 `placeWorld(seed)`가 고른다. 같은 시드는 같은 배치를 낸다.
+장소의 제목·설명·URL은 `index.html`의 목적지 카드(`.destination-card`의 `h3`·`p`·`href`)
+한 곳에만 둔다. 보드 이름표와 장소 패널은 `app.js`가 이 카드에서 읽는다. 장소 추가는 카드와
+헤더 내비에 링크를 넣는 것으로 끝난다. 칸은 `placeWorld(seed)`가 고른다. 같은 시드는 같은 배치를 낸다.
 `?seed=<수>`로 배치를 고정할 수 있다. 브라우저 검사는 b1·e3·c6·d2를 내는 시드 `53865481`을 쓴다.
 
 `scripts/check_home_browser.mjs`는 설치된 Chrome을 임시 프로필·headless로 띄워 화면 조작
