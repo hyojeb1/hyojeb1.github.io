@@ -1,28 +1,51 @@
 # hyojeb1.github.io
 
-> 2026-10-19: 개인 홈과 `/portfolio/` 분리 이후의 현재 구조·실행·검증은
-> [docs/home-v1.md](docs/home-v1.md)에 기록한다.
-> 아래 포트폴리오 중심 첫 화면 설명은 이전 설계의 기록이며,
-> 기존 여행·체스 데이터 갱신 설명은 계속 참고할 수 있다.
+장효제 개인 사이트. 바닐라 HTML + CSS + ES Module, 사이트 빌드 없음.
 
-장효제 포트폴리오. 바닐라 HTML + CSS, 빌드 없음.
+독자는 둘이다.
+
+- **나**: `/` 홈에서 기록(체스·여행)과 도구(RSVP)로 간다.
+- **채용 담당자**: `/portfolio/`에서 작업물을 고르고 이력서 PDF를 받는다.
+
+`works/<이름>.html`은 작업물 본문이다(기사도 담을 수 있어 works라 부른다).
+`/portfolio/`는 works를 고르는 입구이고 본문을 싣지 않는다.
 
 ```
-index.html
-style.css
-assets/        profile.jpg, *.mp4, *-poster.jpg, resume.pdf
-works/         프로젝트 상세 페이지
+index.html     홈 (구현 기록은 docs/home-v1.md)
+home/          홈 전용 CSS·JS
+style.css      섹션 간 공유하는 유일한 스타일 (폰트·토큰·헤더)
+portfolio/     작업물 입구
+works/         작업물 본문
+assets/        폰트, 프로필, 작업물 영상·포스터
 chess/         Chess Insights (아래)
 travel/        여행 사진첩 (아래). 생성물이지만 커밋한다
 rsvp/          한글 RSVP 속독 리더. 단일 index.html, 의존성 없음
-scripts/       Chess.com 데이터 갱신, travel 빌드 스크립트
+scripts/       데이터 갱신·travel 빌드·배포 패키징·검사
 data/chess/    원본 PGN과 월별 캐시 (배포되지 않는다)
-data/travel/   여행 원고 Markdown (배포되지 않는다)
+data/travel/   여행 원고와 공개 스냅샷 (배포되지 않는다)
 ```
 
-로컬 확인은 `index.html`을 브라우저로 열면 된다.
-`main`에 푸시하면 `.github/workflows/pages.yml`이 위 목록의 사이트 경로만 Pages에 올린다.
-새 최상위 경로를 만들면 그 목록에 넣어야 한다.
+## 실행과 검증
+
+홈과 `chess/`는 ES Module·`fetch`를 쓰므로 `file://`로 열지 않는다. 루트에서:
+
+```
+python -m http.server 8765 --bind 127.0.0.1
+node --test scripts/test_home.mjs         홈 규칙·BFS·이동·카메라
+python scripts/check_site.py              패키징 결과의 링크·리소스·공개 범위
+python scripts/test_travel_route.py
+node scripts/test_route_playback.js
+node scripts/check_home_browser.mjs       로컬 Chrome 화면 검사 (docs/home-v1.md)
+```
+
+## 배포
+
+`main`에 push하면 `.github/workflows/pages.yml`이 여행 빌드와 위 검사를 실행하고
+`scripts/build-site.py`로 `_site/`를 만들어 Pages에 올린다. 공개되는 경로는
+`build-site.py`의 `PUBLIC_PATHS`뿐이다. **새 최상위 경로는 거기 추가한다.**
+`check_site.py`는 패키징 결과의 최상위가 이 목록과 정확히 같은지 확인한다.
+
+2026-11-05부터 GitHub 계정 결제 잠금으로 배포가 막혀 있다. 라이브는 2026-10-19 빌드다.
 
 ---
 
@@ -56,17 +79,6 @@ npm run update-chess -- --user 다른계정
 물러나며 재시도한다. 실행하면 게임 수·검증 결과·파싱 실패 목록을 표준 출력에 남긴다.
 갱신으로 바뀌는 파일은 `chess/data/rapid-summary.json`과 `data/chess/*.pgn` 둘뿐이므로
 그대로 커밋하면 배포된다. (`npm install`은 필요 없다. 의존성이 없다.)
-
-### 개발 실행
-
-`chess/`는 `fetch`로 JSON을 읽으므로 `file://`로 열면 브라우저가 막는다.
-저장소 루트에서 정적 서버를 띄운다.
-
-```
-npm run serve      # 또는 python -m http.server 8000
-```
-
-그 뒤 `/chess/`를 연다. 나머지 페이지는 여전히 파일을 그대로 열어도 된다.
 
 ### 데이터 출처
 
@@ -102,10 +114,6 @@ Chess.com **Published Data API** (`https://api.chess.com/pub`)와 그 응답에 
 승률만으로 오프닝을 비교하지 않는다. 모든 오프닝 행에 Games / W-D-L / Win % /
 Score %(무=0.5) / 최근 5판을 함께 놓았고, 표본이 작은 오프닝은 최소 게임 수 필터로
 접는다.
-
-`index.html`(첫 화면)은 건드리지 않았다. `DESIGN.md`가 첫 화면을 works와 연락처만
-책임지게 두라고 못박아 두었기 때문이다. 첫 화면에서 링크를 걸려면 그 규칙을
-어디까지 열지 먼저 정해야 한다.
 
 ### 검증
 
@@ -167,8 +175,8 @@ travel/<slug>/video/dayN/  이벤트에 붙이는 MP4와 같은 이름의 JPG �
 title: 2026 도쿄
 start: 2026-09-17
 end: 2026-09-22
-photos: C:\Users\user\Downloads\2026도쿄_날짜별
-timeline: C:\Users\user\Downloads\2026도쿄_날짜별\타임라인.json
+photos: <로컬 사진 폴더>
+timeline: <로컬 사진 폴더>/타임라인.json
 route: data/travel/2026-tokyo-route.json
 media: data/travel/2026-tokyo-media.json
 photo_count: 829

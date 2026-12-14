@@ -1,26 +1,30 @@
 # AGENTS.md
 
-> 2026-10-19: 포트폴리오 중심 홈의 구조와 시각적 규칙은 과거 설계 기록이다.
-> 현재 탐험형 홈과 배포 allowlist는 [docs/home-v1.md](docs/home-v1.md)에 기록한다.
-> 아래 원본 자료·콘텐츠 출처 관련 지침은 기존 페이지를 유지할 때 계속 참고한다.
+장효제 개인 사이트. 정적 페이지, 빌드 없음. 목적·구조·실행·배포는 `README.md`.
 
-장효제 포트폴리오. 정적 1페이지, 빌드 없음. 구조와 실행은 `README.md`.
+## 작업 방침
+
+- 자유도는 지키고 코드 양은 줄인다. 새 층을 얹기 전에 대체되는 것을 지운다.
+- 작업 보고에 추가·삭제 줄 수(`git diff --stat`)를 포함한다.
+- 섹션 간 공유는 `style.css` 하나뿐이다. 섹션 전용 스타일·스크립트는 그 폴더 안에 둔다.
+- 로컬 절대 경로를 근거로 적지 않는다. 원격 URL과 author로 적고, 로컬 사본은
+  작업할 때 찾거나 사람에게 묻는다.
 
 ## 배포에서 조용히 빠지는 함정
 
-`.github/workflows/pages.yml`은 `index.html`, `style.css`, `assets`, `works`, `chess`만
-복사해 올린다.
-저장소 루트를 통째로 올리지 않는 이유는 `창고_AI/`를 공개하지 않기 위해서다.
-**새 최상위 경로를 만들면 그 목록에 넣어야 한다.** 넣지 않으면 로컬에서는 보이고
-배포에서는 사라진다.
+배포되는 경로는 `scripts/build-site.py`의 `PUBLIC_PATHS`가 정한다. 저장소 루트를
+통째로 올리지 않는 이유는 `data/`, `docs/`, `scripts/`, `Playground/`를 공개하지 않기
+위해서다. **새 최상위 경로를 만들면 `PUBLIC_PATHS`에 넣어야 한다.** 넣지 않으면
+로컬에서는 보이고 배포에서는 사라진다. 반대로 공개 폴더(`works/` 등)에 넣은 파일은
+링크가 없어도 전부 공개된다. 초안은 거기 두지 않는다.
 
 ## Chess Insights
 
-`chess/`는 포트폴리오 카드가 아니다. Chess.com 공식 PubAPI로 모은 내 Rapid 전적을
-집계해 보여주는 단독 페이지다. 상세는 `README.md`.
+`chess/`는 Chess.com 공식 PubAPI로 모은 내 Rapid 전적을 집계해 보여주는 단독 페이지다.
+상세는 `README.md`.
 
-- 사이트에는 여전히 빌드가 없다. `package.json`은 데이터 갱신 스크립트만 담는다.
-  의존성은 0개고, `chess/vendor/chess.js`는 npm이 아니라 저장소에 넣어 둔 원본이다. 수정하지 않는다.
+- `package.json`은 데이터 갱신 스크립트만 담는다. 의존성은 0개고,
+  `chess/vendor/chess.js`는 npm이 아니라 저장소에 넣어 둔 원본이다. 수정하지 않는다.
 - 새 수치를 문장으로 쓸 때는 추정하지 말고 `npm run update-chess`를 다시 돌려
   검증 출력을 근거로 삼는다. 숫자를 하드코딩하지 않는다.
 - Chess.com의 Accuracy / Game Review / Brilliant를 재현했다고 쓰지 않는다. 공개 API가
@@ -47,23 +51,25 @@
   위치로 추론한 이벤트 제목은 `지도 추정` 초안으로 표시하고, 사진 EXIF 시각·GPS로 동선을 단정하지 않는다.
 - 메모는 원고에 적힌 문장만 쓴다. 여행기·사진 설명을 지어내지 않는다.
 - 사진 고르기는 사람이 한다. 일행이 나온 사진의 공개 여부도 사람이 정한다.
-- 이벤트 초안의 근거로 여행 단톡방 내보내기(`Downloads`에 있음)를 쓸 수 있다. 저장소에는
+- 이벤트 초안의 근거로 여행 단톡방 내보내기를 쓸 수 있다. 저장소에는
   넣지 않고, 인용하지 않는다. 전화번호·계좌·정산 금액이 들어 있다.
 
-## 프로젝트 카드 문구
+## 작업물 문구 (`portfolio/`, `works/`)
 
 **창작 금지.** 근거는 두 곳뿐이다.
 
-- D.O.G: SVN `https://svna.gameinjae.kr/svn/GA7thFinal_RageOfPharaoh`, author `7P_JangHyoje`
-- Aurora Engine: `C:\Dev\24AuroraEngine` git log, author `JANG HYO JE`
+- D.O.G: SVN `https://svna.gameinjae.kr/svn/GA7thFinal_RageOfPharaoh`, author `7P_JangHyoje`.
+  D.O.G는 Donation, O, Goddess의 약자이고 팀명은 파라오의 분노(RageOfPharaoh)다.
+- Aurora Engine: git `https://github.com/khjune6421/AuroraEngine`, author `JANG HYO JE`
 
 로그에 없는 판단·동기·대안은 자리표시자로 남기고 사람에게 묻는다. 추론으로 채운
-문장은 어디를 추론했는지 밝힌다.
+문장은 어디를 추론했는지 밝힌다. 연락처는 이메일 등 공개 채널만 둔다. 전화번호는
+이력서 PDF에만 있다.
 
 ## 디자인 규칙
 
-전체 명세는 `DESIGN.md`. 시각적 결정이 필요해지면 거기서 확인하고, 명세에 없으면
-임의로 채우지 말고 묻는다.
+`/portfolio/`와 `works/`의 명세는 `DESIGN.md`. 시각적 결정이 필요해지면 거기서 확인하고,
+명세에 없으면 임의로 채우지 말고 묻는다. 홈(`/`)의 구현 기록은 `docs/home-v1.md`.
 
 ## 폰트
 
