@@ -63,8 +63,21 @@ def check(output):
     assert 'href="../style.css"' in portfolio
     for detail in (output / 'works').glob('*.html'):
         assert '../index.html#works' not in detail.read_text(encoding='utf-8'), 'Stale portfolio return link'
+    # 헤더·푸터는 빌드 없이 페이지마다 복사돼 있다. 현재 페이지 표시만 빼고 모두 같아야 한다.
+    pages = sorted(output.rglob('*.html'))
+    for tag, pattern in (('header', r'<header class="site-header">.*?</header>'),
+                         ('footer', r'<footer class="site-footer".*?</footer>')):
+        copies = {}
+        for page in pages:
+            found = re.findall(pattern, page.read_text(encoding='utf-8'), re.S)
+            if len(found) != 1:
+                errors.append(f'{page.relative_to(output)} needs exactly one shared {tag}, found {len(found)}')
+                continue
+            copies.setdefault(' '.join(found[0].replace(' aria-current="page"', '').split()), []).append(str(page.relative_to(output)))
+        if len(copies) > 1:
+            errors.append(f'Shared {tag} differs between pages: ' + ' | '.join(', '.join(names) for names in copies.values()))
     assert not errors, '\n'.join(errors)
-    print(f'PASS: {count} local references; six portfolio cards; exact public artifact allowlist')
+    print(f'PASS: {count} local references; six portfolio cards; exact public artifact allowlist; {len(pages)} identical headers and footers')
 
 
 if __name__ == '__main__':

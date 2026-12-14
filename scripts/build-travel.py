@@ -595,7 +595,7 @@ def page(title, body, up, draft=False, map_page=False, current=False):
 </head>
 <body>
 {banner}<header class="site-header">
-<a class="wordmark" href="/"><img src="/assets/profile_icon.png" alt="" aria-hidden="true">장효제</a>
+<a class="wordmark" href="/"><img src="/assets/profile_icon.png" alt="" aria-hidden="true" />장효제</a>
 <nav class="nav" aria-label="주요 콘텐츠"><a href="/portfolio/">포트폴리오</a><a href="/travel/"{' aria-current="page"' if current else ''}>여행</a><a href="/tool/">도구</a></nav>
 </header>
 {body}
