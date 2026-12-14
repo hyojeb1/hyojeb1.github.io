@@ -42,17 +42,13 @@
 - 이벤트 초안의 근거로 여행 단톡방 내보내기를 쓸 수 있다. 저장소에는
   넣지 않고, 인용하지 않는다. 전화번호·계좌·정산 금액이 들어 있다.
 
-## 작업물 문구 (`portfolio/`, `works/`)
-
-**창작 금지.** 근거는 두 곳뿐이다.
+## 작업물 참고 자료 (`portfolio/`, `works/`)
 
 - D.O.G: SVN `https://svna.gameinjae.kr/svn/GA7thFinal_RageOfPharaoh`, author `7P_JangHyoje`.
-  D.O.G는 Donation, O, Goddess의 약자이고 팀명은 파라오의 분노(RageOfPharaoh)다.
+  D.O.G는 Donation, O Goddess의 약자이고 팀명은 파라오의 분노(RageOfPharaoh)다.
 - Aurora Engine: git `https://github.com/khjune6421/AuroraEngine`, author `JANG HYO JE`
 
-로그에 없는 판단·동기·대안은 자리표시자로 남기고 사람에게 묻는다. 추론으로 채운
-문장은 어디를 추론했는지 밝힌다. 연락처는 이메일 등 공개 채널만 둔다. 전화번호는
-이력서 PDF에만 있다.
+연락처는 이메일 등 공개 채널만 둔다. 전화번호는 이력서 PDF에만 있다.
 
 ## 디자인 규칙
 
