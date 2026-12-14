@@ -123,7 +123,8 @@ a {
 }
 
 /* 노랑 면에는 검정 글자, 검정 면에는 노랑 글자. 이 반전만 쓴다. */
-.links a:hover {
+.links a:hover,
+a.badge:hover {
   background: var(--text);
   border-color: var(--text);
   color: var(--accent);
@@ -248,12 +249,12 @@ a {
    칩은 전부 불투명이라 배경 영상이 밝든 어둡든 대비가 보장된다. */
 .card-overlay {
   position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: 12px;
+  inset: 0;
+  padding: 12px;
   z-index: 1;
   display: flex;
   flex-direction: column;
+  justify-content: flex-end;
   align-items: flex-start;
   gap: 6px;
 }
@@ -292,13 +293,6 @@ a {
   font: 400 11px/1.5 var(--meta);
 }
 
-/* 밝은 화면 위에서는 검정 칩. 카드에 chips-dark를 붙이면 전체가 바뀐다. */
-.chips-dark .chip,
-.chips-dark .tags li {
-  background: var(--text);
-  color: var(--accent);
-}
-
 /* 미디어 — 파일이 없어도 회색 사각형이 자리를 지킨다 */
 
 .media {
@@ -323,6 +317,7 @@ a {
   top: 10px;
   left: 10px;
   z-index: 2;
+  pointer-events: none;
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
@@ -338,33 +333,13 @@ a {
 }
 
 .badge.is-pending {
-  opacity: 0.6;
+  border-style: dashed;
 }
 
 a.badge {
+  pointer-events: auto;
   text-decoration: none;
   transition: background-color 150ms, color 150ms, border-color 150ms;
-}
-
-a.badge:hover {
-  background: var(--text);
-  border-color: var(--text);
-  color: var(--accent);
-}
-
-/* 실제 플레이 가능한 빌드가 있을 때만 액센트를 칠한다.
-   빌드로 가는 링크는 상세 페이지에 있다. */
-.badge.is-live {
-  background: var(--accent);
-  border-color: transparent;
-  color: var(--text);
-}
-
-/* 밝은 화면 위에서 노랑이 묻힐 때 쓴다. */
-.badge.is-dark {
-  background: var(--text);
-  border-color: transparent;
-  color: var(--accent);
 }
 
 .out {

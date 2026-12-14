@@ -201,18 +201,18 @@
       ;(function () {
         if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
         if (matchMedia('(hover: hover)').matches) {
-          document.querySelectorAll('.media').forEach(function (m) {
-            var v = m.querySelector('video')
+          document.querySelectorAll('.card').forEach(function (card) {
+            var v = card.querySelector('video')
             if (!v) return
-            m.addEventListener('pointerenter', function () {
+            card.addEventListener('pointerenter', function () {
               v.play().catch(function () {})
             })
-            m.addEventListener('pointerleave', function () {
+            card.addEventListener('pointerleave', function () {
               v.pause()
             })
           })
         } else {
-          var f = document.querySelector('.media-featured video')
+          var f = document.querySelector('.card-featured video')
           if (f) {
             f.autoplay = true
             f.play().catch(function () {})
