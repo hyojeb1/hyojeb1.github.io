@@ -33,10 +33,10 @@
       </section>
       <section id="board-section" aria-labelledby="board-title" hidden>
         <h2 id="board-title" class="section-label">나이트 보드</h2>
-        <p id="board-help" class="board-help">나이트를 선택한 뒤 점이 있는 칸으로 이동하세요. 키보드는 방향키와 Enter 또는 Space를 사용합니다.</p>
+        <p class="board-help">나이트를 선택한 뒤 점이 있는 칸으로 이동하세요.</p>
         <div class="board-layout">
-          <div class="board-frame">
-            <div class="board" id="board" role="group" aria-label="체스 보드" aria-describedby="board-help"></div>
+          <div class="board-frame" aria-hidden="true">
+            <div class="board" id="board"></div>
             <svg class="board-arrows" viewBox="0 0 8 8" aria-hidden="true" focusable="false">
               <defs><marker id="arrowhead" viewBox="0 0 1 1" refX=".58" refY=".5" markerWidth=".55" markerHeight=".55" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 1 .5 0 1Z" /></marker></defs>
               <g id="board-arrows"></g>

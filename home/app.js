@@ -1,17 +1,17 @@
-import { world, key, same, squareName } from './world.js';
+import { placeWorld, key, same, squareName } from './world.js';
 import { isLegalMove, legalMoves } from './rules.js';
 import { Movement } from './movement.js';
 import { attachPointer } from './pointer.js';
 
 const $ = id => document.getElementById(id);
+// 접속할 때마다 배치가 바뀐다. ?seed=는 브라우저 검사가 배치를 고정할 때 쓴다.
+const world = placeWorld(Number(new URLSearchParams(location.search).get('seed')) || Date.now());
 const board = $('board');
 const knight = $('knight');
 const travelButton = $('travel-to');
 const movement = new Movement(world);
 const squares = new Map();
 const destinations = new Map(world.destinations.map(place => [key(place), place]));
-const directions = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
-let tabStop;
 let selected;
 let autoMoving = false;
 let knightSelected = false;
@@ -25,12 +25,6 @@ function mark(square, className, text) {
   square.append(label);
 }
 
-function setTabStop(square) {
-  if (tabStop) tabStop.tabIndex = -1;
-  tabStop = square;
-  square.tabIndex = 0;
-}
-
 function render(message = '') {
   const legal = new Set(knightSelected ? legalMoves(world, movement.position).map(squareName) : []);
   for (const [id, { square, point, place }] of squares) {
@@ -39,13 +33,6 @@ function render(message = '') {
     square.classList.toggle('is-selected', current && knightSelected);
     square.classList.toggle('is-last', lastMove.includes(id));
     square.classList.toggle('is-place-selected', Boolean(place && place === selected));
-    const label = [id, current && (knightSelected ? '나이트 선택됨' : '나이트 현재 위치'), place?.title,
-      legal.has(id) ? '이동 가능' : '이동 불가'];
-    square.setAttribute('aria-label', label.filter(Boolean).join(', '));
-    if (current) square.setAttribute('aria-current', 'location');
-    else square.removeAttribute('aria-current');
-    if (current || place) square.setAttribute('aria-pressed', String(current ? knightSelected : place === selected));
-    else square.removeAttribute('aria-pressed');
   }
   $('position-label').textContent = squareName(movement.position);
   $('board-message').textContent = message ? ' · ' + message : '';
@@ -92,22 +79,13 @@ for (let y = world.height - 1; y >= 0; y--) {
     const point = { x, y };
     const name = squareName(point);
     const place = destinations.get(key(point));
-    const square = document.createElement('button');
-    square.type = 'button';
+    const square = document.createElement('div');
     square.className = (x + y) % 2 ? 'square' : 'square is-dark';
     square.dataset.square = name;
-    square.tabIndex = -1;
     if (x === 0) mark(square, 'rank', y + 1);
     if (y === 0) mark(square, 'file', name[0]);
     if (place) mark(square, 'square-place', place.title);
-    square.addEventListener('focus', () => setTabStop(square));
     square.addEventListener('click', () => selectSquare(point, place));
-    square.addEventListener('keydown', event => {
-      const delta = directions[event.key];
-      if (!delta) return;
-      event.preventDefault();
-      squares.get(squareName({ x: x + delta[0], y: y + delta[1] }))?.square.focus();
-    });
     squares.set(name, { square, point, place });
     board.append(square);
   }
@@ -150,7 +128,6 @@ document.addEventListener('pointerdown', event => {
   }
 });
 
-setTabStop(squares.get(squareName(world.start)).square);
 placeKnight(world.start);
 render();
 $('board-section').hidden = false;

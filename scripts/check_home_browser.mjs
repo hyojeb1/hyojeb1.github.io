@@ -5,7 +5,11 @@ import { mkdtemp, readFile, writeFile, mkdir, access } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import assert from 'node:assert/strict';
-import { world, squareName } from '../home/world.js';
+import { placeWorld, squareName } from '../home/world.js';
+
+// 시드를 고정해 test_home.mjs와 같은 배치(b1 나이트, e3 포트폴리오, c6 여행, d2 Tool)로 검사한다.
+const SEED = 53865481;
+const world = placeWorld(SEED);
 import { shortestPath } from '../home/rules.js';
 
 const base = process.env.HYOJE_TEST_URL || 'http://127.0.0.1:8765/';
@@ -119,11 +123,11 @@ try {
   async function load(width, height, mobile = false) {
     await call('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
     await call('Emulation.setTouchEmulationEnabled', { enabled: mobile });
-    const query = '?visit=' + ++visits;
+    const query = '?seed=' + SEED + '&visit=' + ++visits;
     await navigate('/' + query);
     await until(() => {
       assert.deepEqual(exceptions, [], 'Browser errors before board setup');
-      return evaluate(`location.search === ${JSON.stringify(query)} && document.querySelectorAll('#board button').length === 64`);
+      return evaluate(`location.search === ${JSON.stringify(query)} && document.querySelectorAll('#board .square').length === 64`);
     });
     assert.equal(await position(), 'b1');
     assert.ok(await evaluate('document.documentElement.scrollWidth <= innerWidth'));
@@ -143,8 +147,6 @@ try {
   await load(1280, 950);
   assert.equal(await evaluate("document.querySelectorAll('.rank,.file').length"), 16);
   assert.equal(await dots(), 0);
-  assert.match(await evaluate("document.querySelector('[data-square=b1]').getAttribute('aria-label')"), /b1.*나이트 현재 위치/);
-  assert.equal(await evaluate("document.querySelectorAll('#board button[tabindex=\"0\"]').length"), 1);
   assert.ok(await evaluate("document.querySelector('.board-details').getBoundingClientRect().left >= document.querySelector('.board-frame').getBoundingClientRect().right"));
   const destinations = world.destinations.map(place => [place.title, place.url]);
   assert.deepEqual(await evaluate("[...document.querySelectorAll('.site-header nav a')].map(a => [a.textContent, a.getAttribute('href')])"), destinations);
@@ -156,33 +158,25 @@ try {
   await capture('home-board-desktop');
   report('desktop board, coordinate labels, initial selection state and side panel');
 
-  for (let i = 0; i < destinations.length + 3; i++) await press('Tab', 'Tab', 9);
-  assert.equal(await evaluate('document.activeElement.dataset.square'), 'b1');
-  await press('Enter', 'Enter', 13);
-  assert.equal(await dots(), 3);
-  await press('ArrowRight', 'ArrowRight', 39);
-  await press('Enter', 'Enter', 13);
-  assert.equal(await position(), 'b1', 'c1 is not a legal landing');
-  assert.equal(await dots(), 0);
-  await press('ArrowLeft', 'ArrowLeft', 37);
-  await press('Enter', 'Enter', 13);
-  await press('ArrowRight', 'ArrowRight', 39);
-  await press('ArrowUp', 'ArrowUp', 38);
-  await press('ArrowUp', 'ArrowUp', 38);
-  await press(' ', 'Space', 32);
-  await until(async () => await position() === 'c3');
-  assert.equal(await evaluate('document.activeElement.dataset.square'), 'c3');
-  report('Tab and arrows, Enter on an invalid square, Space on a legal square');
+  const focused = [];
+  for (let i = 0; i < 12; i++) {
+    await press('Tab', 'Tab', 9);
+    focused.push(await evaluate("document.activeElement.closest('#board') ? 'board' : document.activeElement.textContent.trim()"));
+  }
+  assert.ok(!focused.includes('board'), 'board squares stay out of the tab order');
+  for (const [title] of destinations) assert.ok(focused.includes(title), title);
+  report('keyboard reaches the header links and cards but never the board');
 
-  await press('ArrowRight', 'ArrowRight', 39);
-  await press('ArrowRight', 'ArrowRight', 39);
-  assert.equal(await evaluate('document.activeElement.dataset.square'), 'e3');
-  await press('Enter', 'Enter', 13);
+  await load(1280, 950);
+  await click(square('b1'));
+  await click(square('c3'));
+  await until(async () => await position() === 'c3');
+  await click(square('e3'));
   assert.equal(await evaluate("document.getElementById('place-title').textContent"), '포트폴리오');
   assert.equal(await evaluate("document.getElementById('page-open').getAttribute('href')"), '/portfolio/');
   assert.equal(await position(), 'c3');
   assert.equal(await evaluate('location.pathname'), '/');
-  report('Enter previews a destination outside the current legal moves');
+  report('clicking a destination outside the current legal moves previews it');
 
   await click(square('c6'));
   const firstLanding = squareName(shortestPath(world, { x: 2, y: 2 }, world.destinations[1])[1]);

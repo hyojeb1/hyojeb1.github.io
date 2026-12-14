@@ -42,11 +42,8 @@
 }
 .square {
   position: relative;
-  padding: 0;
-  border: 0;
   background: var(--fill);
   color: var(--text);
-  font: inherit;
   cursor: pointer;
 }
 .square.is-dark { background: #aeaea3; }
@@ -54,7 +51,6 @@
 .square.is-selected, .square.is-drop { box-shadow: inset 0 0 0 3px var(--text); }
 .square.is-marked { box-shadow: inset 0 0 0 3px #944326; }
 .square.is-place-selected .square-place { text-decoration: underline; }
-.square:focus-visible { outline-offset: -3px; }
 .square.is-legal::before {
   content: "";
   position: absolute;
