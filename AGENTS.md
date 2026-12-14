@@ -18,18 +18,6 @@
 로컬에서는 보이고 배포에서는 사라진다. 반대로 공개 폴더(`works/` 등)에 넣은 파일은
 링크가 없어도 전부 공개된다. 초안은 거기 두지 않는다.
 
-## Chess Insights
-
-`chess/`는 Chess.com 공식 PubAPI로 모은 내 Rapid 전적을 집계해 보여주는 단독 페이지다.
-상세는 `README.md`.
-
-- `package.json`은 데이터 갱신 스크립트만 담는다. 의존성은 0개고,
-  `chess/vendor/chess.js`는 npm이 아니라 저장소에 넣어 둔 원본이다. 수정하지 않는다.
-- 새 수치를 문장으로 쓸 때는 추정하지 말고 `npm run update-chess`를 다시 돌려
-  검증 출력을 근거로 삼는다. 숫자를 하드코딩하지 않는다.
-- Chess.com의 Accuracy / Game Review / Brilliant를 재현했다고 쓰지 않는다. 공개 API가
-  준 것만 쓰고, 없는 게임엔 값을 만들지 않는다.
-
 ## Travel
 
 `travel/`은 여행 사진첩이다. 상세는 `README.md`.
