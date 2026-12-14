@@ -8,19 +8,18 @@ if (!location.pathname.endsWith('/') && !location.pathname.endsWith('.html')) {
 }
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark">
 <title>travel · 장효제</title>
-<link rel="icon" href="../assets/profile_icon.svg">
+<link rel="icon" href="../assets/profile_icon.png">
+<meta property="og:title" content="travel · 장효제">
+<meta property="og:image" content="https://hyojeb1.github.io/assets/profile_icon.png">
 <link rel="stylesheet" href="../style.css">
 <link rel="stylesheet" href="../travel/travel.css">
 
 </head>
 <body>
 <header class="site-header">
-<a class="wordmark" href="../index.html">
-<img src="../assets/profile_icon.png" alt="" aria-hidden="true">
-장효제
-</a>
+<a class="wordmark" href="/"><img src="/assets/profile_icon.png" alt="" aria-hidden="true">장효제</a>
+<nav class="nav" aria-label="주요 콘텐츠"><a href="/portfolio/">포트폴리오</a><a href="/travel/" aria-current="page">여행</a><a href="/chess/">체스</a><a href="/tool/">Tool</a></nav>
 </header>
 <main class="travel">
 <header class="trip-head">
@@ -48,5 +47,8 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   });
 }
 </script>
+<footer class="site-footer" id="contact">
+<p class="links"><a href="mailto:gywpjang@naver.com">gywpjang@naver.com</a><a href="https://github.com/hyojeb1" rel="noreferrer noopener">GitHub</a></p>
+</footer>
 </body>
 </html>

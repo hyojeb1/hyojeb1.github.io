@@ -1,10 +1,12 @@
 // Dependency-free Chrome DevTools test runner. Only an isolated localhost tab is used.
-// Start `python -m http.server 8765 --bind 127.0.0.1` before running this script.
+// Uses the existing localhost server.
 import { spawn } from 'node:child_process';
 import { mkdtemp, readFile, writeFile, mkdir, access } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import assert from 'node:assert/strict';
+import { world, squareName } from '../home/world.js';
+import { shortestPath } from '../home/rules.js';
 
 const base = process.env.HYOJE_TEST_URL || 'http://127.0.0.1:8765/';
 assert.ok(['127.0.0.1', 'localhost', '[::1]'].includes(new URL(base).hostname), 'Tests are local-only');
@@ -12,7 +14,7 @@ const chrome = process.env.HYOJE_CHROME || 'C:/Program Files/Google/Chrome/Appli
 await access(chrome);
 const profile = await mkdtemp(join(tmpdir(), 'hyoje-chrome-'));
 const output = resolve('Playground/verification'); await mkdir(output, { recursive: true });
-const child = spawn(chrome, ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--disable-background-networking', '--disable-sync', '--password-store=basic', `--user-data-dir=${profile}`, '--remote-debugging-port=0', 'about:blank'], { windowsHide: true, stdio: ['ignore', 'ignore', 'pipe'] });
+const child = spawn(chrome, ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--disable-background-networking', '--no-proxy-server', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, EXCLUDE localhost, EXCLUDE [::1]', '--disable-sync', '--password-store=basic', `--user-data-dir=${profile}`, '--remote-debugging-port=0', 'about:blank'], { windowsHide: true, stdio: ['ignore', 'ignore', 'pipe'] });
 let launchErrors = ''; child.stderr.on('data', chunk => { launchErrors += String(chunk).slice(0, 1000); });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function until(check, timeout = 10000) {
@@ -37,7 +39,10 @@ try {
       const { resolve, reject, timer } = pending.get(message.id); clearTimeout(timer); pending.delete(message.id);
       if (message.error) reject(Error(JSON.stringify(message.error))); else resolve(message.result);
     }
-    if (message.method === 'Runtime.exceptionThrown') exceptions.push(message.params.exceptionDetails.text);
+    if (message.method === 'Runtime.exceptionThrown') {
+      const error = message.params.exceptionDetails;
+      exceptions.push(error.exception?.description || error.text);
+    }
     if (message.method === 'Network.responseReceived' && message.params.response.status >= 400) failedResponses.push(message.params.response.url);
   });
   function call(method, params = {}) {
@@ -57,163 +62,275 @@ try {
     await writeFile(join(output, `${name}.png`), Buffer.from(r.data, 'base64'));
   }
   async function click(selector) {
-    const r = await evaluate(`(()=>{const e=document.querySelector(${JSON.stringify(selector)}); e.scrollIntoView({block:'center'}); const r=e.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()`);
+    const r = await evaluate(`(()=>{const e=document.querySelector(${JSON.stringify(selector)}); e.scrollIntoView({block:'center',behavior:'instant'}); const r=e.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()`);
     await call('Input.dispatchMouseEvent', { type: 'mousePressed', ...r, button: 'left', clickCount: 1 });
     await call('Input.dispatchMouseEvent', { type: 'mouseReleased', ...r, button: 'left', clickCount: 1 });
   }
-  async function load(width, height, mobile) {
-    await call('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: mobile ? 2 : 1, mobile });
-    await call('Emulation.setTouchEmulationEnabled', { enabled: mobile, maxTouchPoints: 5 });
-    await call('Page.navigate', { url: base });
-    await until(() => evaluate(`document.querySelector('#world-canvas')?.hidden===false && document.querySelectorAll('.map-cell').length===64`));
-    await evaluate('document.fonts.ready.then(()=>true)'); await sleep(100);
+
+  const square = name => '[data-square="' + name + '"]';
+  const position = () => evaluate("document.getElementById('position-label').textContent");
+  const dots = () => evaluate("document.querySelectorAll('.square.is-legal').length");
+  const lastMove = () => evaluate("[...document.querySelectorAll('.is-last')].map(square => square.dataset.square).sort()");
+  const report = name => { reports.push(name); console.log('PASS: ' + name); };
+  let visits = 0;
+
+  async function boardPoints(from, to) {
+    return evaluate(`(() => {
+      document.getElementById('board').scrollIntoView({ block: 'center', behavior: 'instant' });
+      return ${JSON.stringify([square(from), square(to)])}.map(selector => {
+        const r = document.querySelector(selector).getBoundingClientRect();
+        return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+      });
+    })()`);
   }
-  async function check(name, action) { await action(); reports.push(name); console.log(`PASS: ${name}`); }
-  await call('Page.enable'); await call('Runtime.enable'); await call('Network.enable');
-  await load(1440, 1050, false);
-  await check('desktop home initializes, has direct links and no horizontal overflow', async () => {
-    assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true);
-    assert.deepEqual(await evaluate(`[...document.querySelectorAll('.top-nav a')].map(a=>a.getAttribute('href'))`), ['/portfolio/', '/travel/', '/chess/']);
-    await capture('desktop-home');
-  });
-  await check('place panel and direct page link work before any knight move', async () => {
-    await click('#place-shortcuts button');
-    assert.equal(await evaluate(`document.querySelector('#place-panel').open`), true);
-    assert.equal(await evaluate(`document.querySelector('#page-open').getAttribute('href')`), '/portfolio/');
-    assert.equal(await evaluate(`document.querySelector('#position-label').textContent`), 'b1');
-    await capture('desktop-place');
-    await click('#place-close');
-  });
-  await check('tactical map keyboard movement and one legal hop', async () => {
-    await click('#map-open');
-    assert.equal(await evaluate(`document.activeElement.getAttribute('aria-current')`), 'location');
-    await call('Input.dispatchKeyEvent', { type: 'keyDown', key: 'ArrowUp', code: 'ArrowUp' });
-    assert.equal(await evaluate(`document.activeElement.dataset.y`), '1');
-    await click('.map-cell[data-x="2"][data-y="2"]');
-    await until(() => evaluate(`document.querySelector('#position-label').textContent==='c3'`));
-    await capture('desktop-map');
-    await click('#map-close');
-  });
-  await check('automatic shortest route, cancellation and re-route', async () => {
-    await click('#place-shortcuts button:nth-child(3)'); await click('#travel-to');
-    await click('#cancel-route');
-    await until(() => evaluate(`document.querySelector('#cancel-route').hidden`));
-    await sleep(600);
-    const stopped = await evaluate(`document.querySelector('#position-label').textContent`); await sleep(600);
-    assert.equal(await evaluate(`document.querySelector('#position-label').textContent`), stopped);
-    await click('#place-shortcuts button:nth-child(2)'); await click('#travel-to');
-    await until(() => evaluate(`document.querySelector('#position-label').textContent==='c6' && document.querySelector('#cancel-route').hidden`));
-  });
-  for (const [width, height] of [[390, 844], [360, 740], [320, 650], [844, 390]]) {
-    await load(width, height, true);
-    await check(`mobile viewport ${width}x${height}: no overflow, controls and sheet fit`, async () => {
-      assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true);
-      assert.equal(await evaluate(`[...document.querySelectorAll('.scene-controls button')].every(b=>{const r=b.getBoundingClientRect();return r.width>=44 && r.height>=44})`), true);
-      await capture(`mobile-${width}-home`);
-      await click('#place-shortcuts button:nth-child(2)');
-      assert.equal(await evaluate(`(()=>{const r=document.querySelector('#place-panel').getBoundingClientRect();return r.left>=0 && r.right<=innerWidth && r.top>=0 && r.bottom<=innerHeight})()`), true);
-      assert.equal(await evaluate(`(()=>{const b=document.querySelector('#page-open'),r=b.getBoundingClientRect();return b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))})()`), true, 'Sheet actions must not be covered by page cards');
-      await capture(`mobile-${width}-sheet`);
-      await click('#place-close');
-      await click('#map-open');
-      assert.equal(await evaluate(`(()=>{const d=document.querySelector('#tactical-map');const r=d.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight&&d.scrollWidth<=d.clientWidth})()`), true);
-      await capture(`mobile-${width}-map`); await click('#map-close');
+
+  async function mouseGesture(from, to, button = 'left') {
+    const [start, end] = await boardPoints(from, to);
+    const buttons = button === 'left' ? 1 : 2;
+    await call('Input.dispatchMouseEvent', { ...start, type: 'mousePressed', button, buttons, clickCount: 1 });
+    if (from !== to) await call('Input.dispatchMouseEvent', { ...end, type: 'mouseMoved', button, buttons });
+    const state = await evaluate(`(() => {
+      const piece = document.getElementById('knight');
+      const r = piece.getBoundingClientRect();
+      return {
+        over: document.querySelector('.is-drop')?.dataset.square ?? null,
+        follows: piece.classList.contains('is-dragged') && Math.hypot(r.x + r.width / 2 - ${end.x}, r.y + r.height / 2 - ${end.y}) < 2
+      };
+    })()`);
+    await call('Input.dispatchMouseEvent', { ...end, type: 'mouseReleased', button, clickCount: 1 });
+    return state;
+  }
+
+  async function touchGesture(from, to) {
+    const [start, end] = await boardPoints(from, to);
+    await call('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [start] });
+    if (from !== to) await call('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [end] });
+    const dragging = await evaluate("document.getElementById('knight').classList.contains('is-dragged')");
+    await call('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    return dragging;
+  }
+
+  async function navigate(path) {
+    const url = new URL(path, base).href;
+    const result = await call('Page.navigate', { url });
+    assert.equal(result.errorText, undefined, url);
+  }
+
+  async function load(width, height, mobile = false) {
+    await call('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
+    await call('Emulation.setTouchEmulationEnabled', { enabled: mobile });
+    const query = '?visit=' + ++visits;
+    await navigate('/' + query);
+    await until(() => {
+      assert.deepEqual(exceptions, [], 'Browser errors before board setup');
+      return evaluate(`location.search === ${JSON.stringify(query)} && document.querySelectorAll('#board button').length === 64`);
     });
+    assert.equal(await position(), 'b1');
+    assert.ok(await evaluate('document.documentElement.scrollWidth <= innerWidth'));
   }
-  await load(390, 844, true);
-  await check('trusted emulated touch selects a legal canvas tile and follows its jump', async () => {
-    await evaluate(`document.querySelector('#world-stage').scrollIntoView({block:'center'})`);
-    const p = await evaluate(`(async()=>{const {Camera}=await import('/home/camera.js'),{world}=await import('/home/world.js');const c=new Camera(world),s=document.querySelector('#world-stage').getBoundingClientRect(),r=document.querySelector('#world-canvas').getBoundingClientRect();c.resize(s.width,s.height);c.follow(world.start,true);const p=c.screen({x:2,y:2});return {x:r.x+p.x,y:r.y+p.y}})()`);
-    await call('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ ...p, id: 1 }] });
-    await call('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-    await sleep(150); await capture('mobile-knight-jump');
-    await until(() => evaluate(`document.querySelector('#position-label').textContent==='c3'`));
-    await sleep(500);
-    assert.equal(await evaluate(`document.querySelector('#camera-home').getAttribute('aria-pressed')`), 'true');
-  });
-  await check('trusted canvas building touch opens the matching place panel', async () => {
-    const p = await evaluate(`(async()=>{const {Camera}=await import('/home/camera.js'),{world}=await import('/home/world.js');const c=new Camera(world),s=document.querySelector('#world-stage').getBoundingClientRect(),r=document.querySelector('#world-canvas').getBoundingClientRect();c.resize(s.width,s.height);c.follow({x:2,y:2},true);const p=c.screen(world.destinations[0],65);return {x:r.x+p.x,y:r.y+p.y}})()`);
-    await call('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ ...p, id: 1 }] });
-    await call('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-    await until(() => evaluate(`document.querySelector('#place-panel').open`));
-    assert.equal(await evaluate(`document.querySelector('#place-title').textContent`), '게임 개발 공방');
-    await click('#place-close');
-  });
-  await load(390, 844, true);
-  await evaluate(`document.querySelector('#world-stage').scrollIntoView({block:'center'})`);
-  const rect = await evaluate(`(()=>{const r=document.querySelector('#world-canvas').getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}})()`);
-  const x = rect.x + rect.w / 2, y = Math.max(100, rect.y + rect.h / 2);
-  await check('trusted emulated touch drag does not move the knight or open a panel', async () => {
-    await call('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y, id: 1 }] });
-    await call('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + 65, y: y + 20, id: 1 }] });
-    await call('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await sleep(100);
-    assert.equal(await evaluate(`document.querySelector('#position-label').textContent`), 'b1');
-    assert.equal(await evaluate(`document.querySelector('#place-panel').open`), false);
-    assert.equal(await evaluate(`document.querySelector('#camera-home').getAttribute('aria-pressed')`), 'false');
-  });
-  await check('trusted emulated pinch changes zoom and recenter restores follow', async () => {
-    const before = await evaluate(`document.querySelector('#zoom-value').textContent`);
-    await call('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x - 35, y, id: 1 }, { x: x + 35, y, id: 2 }] });
-    await call('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x - 70, y, id: 1 }, { x: x + 70, y, id: 2 }] });
-    await call('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await sleep(100);
-    assert.notEqual(await evaluate(`document.querySelector('#zoom-value').textContent`), before);
-    await click('#camera-home'); await sleep(500);
-    assert.equal(await evaluate(`document.querySelector('#camera-home').getAttribute('aria-pressed')`), 'true');
-  });
-  await check('reduced motion still permits complete auto-travel', async () => {
-    await call('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
-    await click('#place-shortcuts button'); await click('#travel-to');
-    await until(() => evaluate(`document.querySelector('#position-label').textContent==='e3' && document.querySelector('#cancel-route').hidden`));
-  });
-  await check('portfolio, existing pages and resources load', async () => {
-    for (const path of ['/portfolio/', '/works/dog.html', '/works/aurora.html', '/travel/', '/chess/']) {
-      assert.equal((await fetch(new URL(path, base))).status, 200);
+
+  async function press(key, code, virtualKey) {
+    const params = { key, code, windowsVirtualKeyCode: virtualKey };
+    const text = key === 'Enter' ? '\r' : key === ' ' ? ' ' : '';
+    await call('Input.dispatchKeyEvent', { ...params, type: 'keyDown', text });
+    await call('Input.dispatchKeyEvent', { ...params, type: 'keyUp' });
+  }
+
+  await call('Page.enable');
+  await call('Runtime.enable');
+  await call('Network.enable');
+  await call('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
+  await load(1280, 950);
+  assert.equal(await evaluate("document.querySelectorAll('.rank,.file').length"), 16);
+  assert.equal(await dots(), 0);
+  assert.match(await evaluate("document.querySelector('[data-square=b1]').getAttribute('aria-label')"), /b1.*나이트 현재 위치/);
+  assert.equal(await evaluate("document.querySelectorAll('#board button[tabindex=\"0\"]').length"), 1);
+  assert.ok(await evaluate("document.querySelector('.board-details').getBoundingClientRect().left >= document.querySelector('.board-frame').getBoundingClientRect().right"));
+  const destinations = world.destinations.map(place => [place.title, place.url]);
+  assert.deepEqual(await evaluate("[...document.querySelectorAll('.site-header nav a')].map(a => [a.textContent, a.getAttribute('href')])"), destinations);
+  assert.deepEqual(await evaluate("[...document.querySelectorAll('.destination-card')].map(card => [card.querySelector('h3').textContent, card.getAttribute('href')])"), destinations);
+  for (const place of world.destinations) {
+    assert.equal(await evaluate(`document.querySelector(${JSON.stringify(square(squareName(place)) + ' .square-place')}).textContent`), place.title);
+  }
+  await evaluate('document.fonts.ready.then(() => true)');
+  await capture('home-board-desktop');
+  report('desktop board, coordinate labels, initial selection state and side panel');
+
+  for (let i = 0; i < 7; i++) await press('Tab', 'Tab', 9);
+  assert.equal(await evaluate('document.activeElement.dataset.square'), 'b1');
+  await press('Enter', 'Enter', 13);
+  assert.equal(await dots(), 3);
+  await press('ArrowRight', 'ArrowRight', 39);
+  await press('Enter', 'Enter', 13);
+  assert.equal(await position(), 'b1', 'c1 is not a legal landing');
+  assert.equal(await dots(), 0);
+  await press('ArrowLeft', 'ArrowLeft', 37);
+  await press('Enter', 'Enter', 13);
+  await press('ArrowRight', 'ArrowRight', 39);
+  await press('ArrowUp', 'ArrowUp', 38);
+  await press('ArrowUp', 'ArrowUp', 38);
+  await press(' ', 'Space', 32);
+  await until(async () => await position() === 'c3');
+  assert.equal(await evaluate('document.activeElement.dataset.square'), 'c3');
+  report('Tab and arrows, Enter on an invalid square, Space on a legal square');
+
+  await press('ArrowRight', 'ArrowRight', 39);
+  await press('ArrowRight', 'ArrowRight', 39);
+  assert.equal(await evaluate('document.activeElement.dataset.square'), 'e3');
+  await press('Enter', 'Enter', 13);
+  assert.equal(await evaluate("document.getElementById('place-title').textContent"), '포트폴리오');
+  assert.equal(await evaluate("document.getElementById('page-open').getAttribute('href')"), '/portfolio/');
+  assert.equal(await position(), 'c3');
+  assert.equal(await evaluate('location.pathname'), '/');
+  report('Enter previews a destination outside the current legal moves');
+
+  await click(square('c6'));
+  const firstLanding = squareName(shortestPath(world, { x: 2, y: 2 }, world.destinations[1])[1]);
+  // Keep these activations in one event turn so the first hop is still in flight.
+  const inFlight = await evaluate(`(() => {
+    const button = document.getElementById('travel-to');
+    button.click();
+    const running = document.getElementById('knight').getAnimations().some(animation => animation.playState === 'running');
+    const label = button.textContent;
+    document.querySelector('[data-square=e3]').click();
+    const title = document.getElementById('place-title').textContent;
+    const href = document.getElementById('page-open').getAttribute('href');
+    button.click();
+    return { label, running, title, href };
+  })()`);
+  assert.deepEqual(inFlight, { label: '이동 중단', running: true, title: '여행', href: '/travel/' });
+  report('clicking another destination during automatic travel preserves the current panel');
+  await until(async () => await position() === firstLanding);
+  await sleep(340);
+  assert.equal(await position(), firstLanding);
+  await click('#travel-to');
+  await until(async () => await position() === 'c6');
+  assert.equal(await evaluate("document.getElementById('travel-to').getAttribute('aria-disabled')"), 'true');
+  assert.equal(await evaluate('location.pathname'), '/');
+  report('automatic route cancels after the current landing and can be restarted');
+
+  await click(square('c6'));
+  await click(square('e5'));
+  await until(async () => await position() === 'e5');
+  await click(square('e5'));
+  assert.ok(await evaluate("document.querySelector('[data-square=g6]').classList.contains('is-legal')"));
+  await click(square('g6'));
+  assert.equal(await evaluate("document.getElementById('place-title').textContent"), '체스');
+  assert.equal(await evaluate("document.getElementById('page-open').getAttribute('href')"), '/chess/');
+  await until(async () => await position() === 'g6');
+  assert.equal(await evaluate('location.pathname'), '/');
+  report('clicking a legal destination moves the knight and opens its panel');
+
+  await load(1280, 950);
+  assert.ok(await evaluate("matchMedia('(pointer: fine)').matches"));
+  await click(square('b1'));
+  assert.equal(await dots(), 3);
+  await click(square('h8'));
+  assert.equal(await dots(), 0);
+  await click(square('b1'));
+  await click(square('c3'));
+  await until(async () => await position() === 'c3');
+  assert.equal(await dots(), 0);
+  assert.deepEqual(await lastMove(), ['b1', 'c3']);
+  report('desktop click selects, deselects and moves with last-move highlights');
+
+  assert.deepEqual(await mouseGesture('c3', 'e4'), { over: 'e4', follows: true });
+  await until(async () => await position() === 'e4');
+  assert.deepEqual(await lastMove(), ['c3', 'e4']);
+  assert.deepEqual(await mouseGesture('e4', 'e3'), { over: 'e3', follows: true });
+  assert.equal(await position(), 'e4');
+  assert.equal(await evaluate("document.getElementById('knight').style.transform"), 'translate(400%, 400%)');
+  await until(() => evaluate("document.getElementById('knight').getAnimations().length === 0"));
+  assert.ok(await evaluate("document.getElementById('place-panel').hidden"));
+  assert.deepEqual(await lastMove(), ['c3', 'e4']);
+  report('desktop dragging follows the pointer and accepts only legal drops');
+
+  await mouseGesture('b1', 'c3', 'right');
+  assert.match(await evaluate("document.querySelector('[data-arrow=b1-c3]').getAttribute('d')"), / V .* H /);
+  await mouseGesture('a1', 'a4', 'right');
+  assert.match(await evaluate("document.querySelector('[data-arrow=a1-a4]').getAttribute('d')"), / L /);
+  await capture('home-board-annotations');
+  await mouseGesture('b1', 'c3', 'right');
+  assert.equal(await evaluate("document.querySelectorAll('#board-arrows path').length"), 1);
+  await mouseGesture('h8', 'h8', 'right');
+  assert.ok(await evaluate("document.querySelector('[data-square=h8]').classList.contains('is-marked')"));
+  await mouseGesture('h8', 'h8', 'right');
+  assert.equal(await evaluate("document.querySelectorAll('.is-marked').length"), 0);
+  await mouseGesture('h8', 'h8', 'right');
+  await click(square('e4'));
+  assert.equal(await evaluate("document.querySelectorAll('#board-arrows path, .is-marked').length"), 0);
+  assert.equal(await evaluate("document.getElementById('board').dispatchEvent(new MouseEvent('contextmenu', { cancelable: true }))"), false);
+  report('right mouse toggles both arrow shapes and square highlights; left click clears them');
+
+  await load(1280, 950);
+  await click(square('d2'));
+  assert.equal(await position(), 'b1');
+  assert.equal(await evaluate("document.getElementById('place-title').textContent"), 'Tool');
+  assert.equal(await evaluate("document.getElementById('page-open').getAttribute('href')"), '/tool/');
+  await click('#page-open');
+  await until(() => evaluate("location.pathname === '/tool/' && document.readyState === 'complete'"));
+  assert.equal(await evaluate("document.querySelector('.site-header nav a[aria-current=page]').textContent"), 'Tool');
+  const rsvpCard = '.destination-card[href="/tool/rsvp/"]';
+  const [title, description] = await evaluate(`(() => {
+    const card = document.querySelector(${JSON.stringify(rsvpCard)});
+    return [card.querySelector('h2').textContent, card.querySelector('p').textContent];
+  })()`);
+  await capture('tool-landing');
+  await click(rsvpCard);
+  await until(() => evaluate("location.pathname === '/tool/rsvp/' && document.readyState === 'complete'"));
+  assert.equal(await evaluate('document.title'), title);
+  assert.equal(await evaluate("document.querySelector('meta[name=description]').content"), description);
+  report('home Tool square opens the Tool landing and the RSVP card opens its source page');
+
+  for (const width of [320, 360, 390]) {
+    await load(width, 760, true);
+    await click(square('e3'));
+    assert.ok(await evaluate('document.documentElement.scrollWidth <= innerWidth'));
+    assert.ok(await evaluate("document.querySelector('.board-details').getBoundingClientRect().top >= document.querySelector('.board-frame').getBoundingClientRect().bottom"));
+    if (width === 360) {
+      await evaluate("document.getElementById('board-title').scrollIntoView({block:'start',behavior:'instant'})");
+      await capture('home-board-mobile-360');
     }
-  });
-  await check('rendering becomes idle after movement and camera settle', async () => {
-    await sleep(500);
-    await evaluate(`window.__homeFrames=0;window.__originalRaf=requestAnimationFrame;window.requestAnimationFrame=callback=>{window.__homeFrames++;return window.__originalRaf(callback)}`);
-    await sleep(250);
-    assert.equal(await evaluate('window.__homeFrames'), 0);
-  });
+  }
+  report('320, 360 and 390 px widths fit the board and place panel');
+
+  await load(360, 760, true);
+  assert.ok(await evaluate("matchMedia('(pointer: coarse)').matches"));
+  assert.equal(await touchGesture('b1', 'c3'), false);
+  assert.equal(await position(), 'b1');
+  // A swipe may scroll the page. Start the tap scenario on a fresh document.
+  await load(360, 760, true);
+  await touchGesture('b1', 'b1');
+  await until(async () => await dots() === 3);
+  await touchGesture('c3', 'c3');
+  await until(async () => await position() === 'c3');
+  report('mobile dragging stays inactive and two taps move the knight');
+
+  await load(390, 760, true);
+  await click(square('e3'));
+  await call('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  assert.equal(await evaluate("getComputedStyle(document.getElementById('knight')).transitionDuration"), '0s');
+  await click('#travel-to');
+  await until(async () => await position() === 'e3');
+  await click('#page-open');
+  await until(() => evaluate("location.pathname === '/portfolio/'"));
+  report('reduced motion completes a route and only the page link navigates');
+
+  await call('Network.setBlockedURLs', { urls: ['*://*/home/app.js'] });
+  await navigate('/?module=blocked');
+  await until(() => evaluate("location.search === '?module=blocked' && document.readyState === 'complete'"));
+  assert.ok(await evaluate("document.getElementById('board-section').hidden"));
+  assert.deepEqual(await evaluate("[...document.querySelectorAll('.destination-card')].map(a => a.getAttribute('href'))"), destinations.map(([, url]) => url));
+  report('all static destination links remain available with the home module blocked');
+
   assert.deepEqual(exceptions, [], 'Uncaught browser errors');
-  assert.deepEqual(failedResponses, [], 'Failed browser resources');
-  await check('migrated portfolio renders all six cards and its local media on desktop and mobile', async () => {
-    for (const [width, height, mobile] of [[1440, 1050, false], [390, 844, true]]) {
-      await call('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: mobile ? 2 : 1, mobile });
-      await call('Page.navigate', { url: new URL('/portfolio/', base).href });
-      await until(() => evaluate(`document.querySelectorAll('article.card').length===6`));
-      await evaluate('document.fonts.ready.then(()=>true)');
-      assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true);
-      await capture(`portfolio-${width}`);
-    }
-  });
-  await check('legacy portfolio anchor bookmarks reach the new portfolio', async () => {
-    await call('Page.navigate', { url: new URL('/#works', base).href });
-    await until(() => evaluate(`location.pathname==='/portfolio/' && location.hash==='#works'`));
-  });
-  await check('existing chess dashboard still loads its local data and module', async () => {
-    await call('Page.navigate', { url: new URL('/chess/', base).href });
-    await until(() => evaluate(`document.querySelector('#filters')?.hidden===false`));
-    assert.equal(await evaluate(`document.querySelector('#load-error').hidden`), true);
-    await capture('existing-chess');
-  });
-  assert.deepEqual(exceptions, [], 'Uncaught errors in preserved pages');
-  assert.deepEqual(failedResponses, [], 'Failed resources in preserved pages');
-  await check('Canvas failure leaves ordinary site navigation usable', async () => {
-    await call('Page.addScriptToEvaluateOnNewDocument', { source: `HTMLCanvasElement.prototype.getContext=function(){return null}` });
-    await call('Page.navigate', { url: base });
-    await until(() => evaluate(`document.querySelector('#world-fallback') && !document.querySelector('#world-fallback').hidden`));
-    assert.equal(await evaluate(`document.querySelector('#world-canvas').hidden`), true);
-    assert.equal(await evaluate(`document.querySelectorAll('.destination-card[href]').length`), 3);
-    await capture('canvas-fallback');
-  });
-  await writeFile(join(output, 'browser-results.json'), JSON.stringify({ testedAt: new Date().toISOString(), browser: 'Headless Chrome via CDP; mobile emulation, not a physical phone', passed: reports }, null, 2));
-  console.log(`All ${reports.length} browser scenarios passed; screenshots: Playground/verification/`);
+  assert.deepEqual(failedResponses, [], 'Failed local resources');
+  await writeFile(join(output, 'browser-results.json'), JSON.stringify({ passed: reports }, null, 2));
   await call('Browser.close').catch(() => {});
 } catch (error) {
-  await writeFile(join(output, 'browser-failure.txt'), `${error.stack}\n${launchErrors.slice(-3000)}`);
+  await writeFile(join(output, 'browser-results.json'), JSON.stringify({ passed: reports, error: error.stack, launchErrors: launchErrors.slice(-3000) }, null, 2));
   throw error;
 } finally {
-  socket?.close(); child.kill();
+  socket?.close();
+  child.kill();
 }

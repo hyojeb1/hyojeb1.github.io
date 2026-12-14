@@ -571,7 +571,7 @@ if (!location.pathname.endsWith('/') && !location.pathname.endsWith('.html')) {
 </script>"""
 
 
-def page(title, body, up, draft=False, map_page=False):
+def page(title, body, up, draft=False, map_page=False, current=False):
     """up: 저장소 루트까지의 상대 경로 ('../' 또는 '../../')"""
     banner = (
         '<p class="draft">시안: 점선 안의 글은 확인 전 초안이거나 자리표시자다.</p>\n'
@@ -585,21 +585,23 @@ def page(title, body, up, draft=False, map_page=False):
 <meta charset="utf-8">
 {SLASH_FIX}
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark">
 <title>{html.escape(title)}</title>
-<link rel="icon" href="{up}assets/profile_icon.svg">
+<link rel="icon" href="{up}assets/profile_icon.png">
+<meta property="og:title" content="{html.escape(title)}">
+<meta property="og:image" content="https://hyojeb1.github.io/assets/profile_icon.png">
 <link rel="stylesheet" href="{up}style.css">
 <link rel="stylesheet" href="{up}travel/travel.css">
 {map_css}
 </head>
 <body>
 {banner}<header class="site-header">
-<a class="wordmark" href="{up}index.html">
-<img src="{up}assets/profile_icon.png" alt="" aria-hidden="true">
-장효제
-</a>
+<a class="wordmark" href="/"><img src="/assets/profile_icon.png" alt="" aria-hidden="true">장효제</a>
+<nav class="nav" aria-label="주요 콘텐츠"><a href="/portfolio/">포트폴리오</a><a href="/travel/"{' aria-current="page"' if current else ''}>여행</a><a href="/chess/">체스</a><a href="/tool/">Tool</a></nav>
 </header>
 {body}
+<footer class="site-footer" id="contact">
+<p class="links"><a href="mailto:gywpjang@naver.com">gywpjang@naver.com</a><a href="https://github.com/hyojeb1" rel="noreferrer noopener">GitHub</a></p>
+</footer>
 </body>
 </html>
 """
@@ -1429,7 +1431,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {{
 }}
 </script>"""
     (OUT / "index.html").write_text(
-        page("travel · 장효제", body, "../", draft=any(t["draft"] for t in trips)), encoding="utf-8"
+        page("travel · 장효제", body, "../", draft=any(t["draft"] for t in trips), current=True), encoding="utf-8"
     )
 
 

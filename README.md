@@ -11,15 +11,16 @@
 `/portfolio/`는 works를 고르는 입구이고 본문을 싣지 않는다.
 
 ```
-index.html     홈 (구현 기록은 docs/home-v1.md)
+index.html     홈 (아래)
 home/          홈 전용 CSS·JS
-style.css      섹션 간 공유하는 유일한 스타일 (폰트·토큰·헤더)
+style.css      섹션 간 공유하는 유일한 스타일 (폰트·토큰·공통 헤더·푸터)
 portfolio/     작업물 입구
 works/         작업물 본문
 assets/        폰트, 프로필, 작업물 영상·포스터
 chess/         Chess Insights (아래)
 travel/        여행 사진첩 (아래). 생성물이지만 커밋한다
-rsvp/          한글 RSVP 속독 리더. 단일 index.html, 의존성 없음
+tool/          도구 목록 index.html과 도구별 폴더 (아래)
+tool/rsvp/     한글 RSVP 속독 리더. 단일 index.html, 의존성 없음
 scripts/       데이터 갱신·travel 빌드·배포 패키징·검사
 data/chess/    원본 PGN과 월별 캐시 (배포되지 않는다)
 data/travel/   여행 원고와 공개 스냅샷 (배포되지 않는다)
@@ -31,11 +32,11 @@ data/travel/   여행 원고와 공개 스냅샷 (배포되지 않는다)
 
 ```
 python -m http.server 8765 --bind 127.0.0.1
-node --test scripts/test_home.mjs         홈 규칙·BFS·이동·카메라
+node --test scripts/test_home.mjs         홈 나이트 규칙·BFS·이동 상태
 python scripts/check_site.py              패키징 결과의 링크·리소스·공개 범위
 python scripts/test_travel_route.py
 node scripts/test_route_playback.js
-node scripts/check_home_browser.mjs       로컬 Chrome 화면 검사 (docs/home-v1.md)
+node scripts/check_home_browser.mjs       홈 화면 검사 (로컬 Chrome, 아래)
 ```
 
 ## 배포
@@ -46,6 +47,48 @@ node scripts/check_home_browser.mjs       로컬 Chrome 화면 검사 (docs/home
 `check_site.py`는 패키징 결과의 최상위가 이 목록과 정확히 같은지 확인한다.
 
 2026-11-05부터 GitHub 계정 결제 잠금으로 배포가 막혀 있다. 라이브는 2026-10-19 빌드다.
+
+---
+
+## 홈 (`/`)
+
+8×8 평면 보드에서 b1의 백 나이트를 L자로 움직여 장소를 고른다. 보드는 DOM 버튼
+64개다. 나이트를 움직이지 않아도 헤더 내비와 아래 목적지 카드로 모든 장소에 갈 수 있고,
+JS가 없거나 모듈이 실패하면 보드는 숨긴 채 이 링크만 남는다.
+
+```
+home/world.js     보드 크기·시작 칸·장소 데이터와 검증
+home/rules.js     나이트 수, BFS 최단 경로
+home/movement.js  이동 상태·경로 큐·취소. DOM에 의존하지 않는다
+home/pointer.js   마우스 드래그 앤 드롭, 우클릭 화살표·칸 강조
+home/app.js       보드 생성, 선택·이동·자동 이동, 장소 패널
+home/home.css     홈 전용 스타일
+```
+
+조작:
+
+- 나이트 칸을 눌러 선택하고 점이 찍힌 칸을 누르면 이동한다. 직전 수의 두 칸을 강조한다.
+- 마우스: 나이트를 끌어 합법 칸에 놓는다. 우클릭 드래그는 화살표, 우클릭은 칸 강조,
+  좌클릭은 둘 다 지운다. 터치는 탭만 쓴다(드래그 없음).
+- 키보드: 방향키로 칸 이동, Enter/Space로 선택.
+- 장소 칸을 누르면 설명 패널이 열린다. "나이트로 찾아가기"는 BFS 경로로 자동 이동하고
+  "이동 중단"은 현재 착지 후 멈춘다. 페이지 이동은 패널의 링크를 눌렀을 때만 일어난다.
+- 움직임 감소 설정에서는 나이트 전환 애니메이션을 끈다.
+
+장소 추가: `home/world.js`의 `destinations`에 `x`·`y`·`title`·`url`·`description`을
+넣고, JS 없는 경로를 위해 `index.html`의 내비·목적지 카드에도 링크를 넣는다.
+보드 밖이나 겹치는 좌표는 `createWorld`가 거부한다. `scripts/test_home.mjs`의 장소 목록도 고친다.
+
+`scripts/check_home_browser.mjs`는 설치된 Chrome을 임시 프로필·headless로 띄워 화면 조작
+시나리오 14개를 검사한다. CI에서는 돌지 않는다. 서버를 먼저 띄우고 실행하며, 주소와
+Chrome 경로는 `HYOJE_TEST_URL`, `HYOJE_CHROME`으로 바꾼다. 스크린샷과 결과 JSON은
+`Playground/verification/`에 쓴다(배포·커밋 제외).
+
+## Tool (`/tool/`)
+
+`tool/index.html`은 도구 카드 목록이고 홈의 목적지 카드 CSS(`home/home.css`)를 재사용한다.
+새 도구는 `tool/<이름>/` 폴더에 페이지를 두고 `tool/index.html`에 카드 하나를 더한다.
+`tool/`이 이미 공개 경로라 `PUBLIC_PATHS`는 고치지 않는다.
 
 ---
 

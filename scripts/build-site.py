@@ -4,7 +4,7 @@ import argparse
 import shutil
 
 ROOT = Path(__file__).resolve().parent.parent
-PUBLIC_PATHS = ('index.html', 'style.css', 'home', 'portfolio', 'assets', 'works', 'chess', 'travel', 'rsvp')
+PUBLIC_PATHS = ('index.html', 'style.css', 'home', 'portfolio', 'assets', 'works', 'chess', 'travel', 'tool')
 
 
 def package_site(output):

@@ -1,18 +1,17 @@
-/* travel 전용. style.css의 폰트·토큰·헤더를 그대로 쓰고 style.css는 건드리지 않는다.
-   다른 점은 색 토큰을 다크로 바꾼 것 하나다. 컴포넌트는 토큰을 따라 같이 바뀐다.
-   액센트 조합은 반전 하나(검정 면에 노랑 글자, 노랑 면에 검정 글자)다.
+/* travel 전용. style.css의 폰트·색 토큰·헤더·푸터를 그대로 쓴다.
+   액센트는 흰 배경 대비가 약 1.2:1이라 글자색으로 쓰지 않는다(면·테두리만).
+   사진 위 패널과 라이트박스만 어두운 면이라 그 안에서 글자 토큰을 밝게 바꾼다.
    en/em dash는 ONE Mobile에 글리프가 없어 쓰지 않는다. 근거는 AGENTS.md. */
 
 :root {
-  color-scheme: dark;
-  --bg: #111113;
+  --grid-gap: 6px;
+}
+
+.has-cover .trip-head-copy,
+.lightbox {
   --text: #ececec;
   --text-2: #b4b4b9;
-  --text-3: #8a8a90; /* 배경 대비 5.6:1 */
-  --line: rgba(255, 255, 255, 0.14);
-  --fill: #1c1c1f; /* 사진 자리 */
-
-  --grid-gap: 6px;
+  --text-3: #8a8a90;
 }
 
 /* 상세 페이지는 960px이지만 여기는 사진이 주인공이라 폭을 넓힌다. */
@@ -103,8 +102,8 @@ body:has(main.travel) {
   transition: border-color 150ms, color 150ms;
 }
 .trip-head nav a:hover {
-  border-color: var(--accent);
-  color: var(--accent);
+  border-color: var(--text);
+  color: var(--text);
 }
 
 /* ---------- 일차 ---------- */
@@ -125,7 +124,6 @@ body:has(main.travel) {
 }
 .day h2 {
   font: 400 28px/1.2 var(--title);
-  color: var(--accent);
 }
 .date {
   font: 400 12px/1.5 var(--meta);
@@ -189,7 +187,7 @@ body:has(main.travel) {
   height: 18px;
   border-top: 2px solid var(--accent);
   font: 400 11px/16px var(--meta);
-  color: var(--accent);
+  color: var(--text);
   text-decoration: none;
 }
 
@@ -258,7 +256,7 @@ body:has(main.travel) {
 }
 .weather-heavy-rain .weather-summary h2,
 .weather-heavy-rain .weather-stats dd {
-  color: var(--accent);
+  background: var(--accent);
 }
 .weather-more {
   margin-top: 10px;
@@ -383,7 +381,7 @@ body:has(main.travel) {
   border: 0.5px solid var(--accent);
   border-radius: 50%;
   font-size: 11px;
-  color: var(--accent);
+  color: var(--text);
 }
 .event h3 {
   margin-top: 10px;
@@ -430,7 +428,7 @@ body:has(main.travel) {
 .visit-stop:target .ev-n {
   border-color: var(--text);
   background: var(--text);
-  color: #1a1a1c;
+  color: var(--bg);
 }
 
 .shots {
@@ -531,7 +529,7 @@ p.ph {
 }
 .route button[aria-pressed="true"] {
   border-color: var(--accent);
-  color: var(--accent);
+  background: var(--accent);
 }
 .route-playback label,
 .route-playback output {

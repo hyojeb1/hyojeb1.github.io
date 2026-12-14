@@ -101,6 +101,27 @@ a {
   font-size: 11px;
 }
 
+.destination-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.destination-card {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  text-decoration: none;
+  word-break: keep-all;
+}
+
+.destination-card :is(h2, h3) {
+  margin: 3px 0 4px;
+  font: 400 18px/1.35 var(--title);
+}
+.destination-card:hover :is(h2, h3) { text-decoration: underline; }
+
 .section-label {
   padding-bottom: 10px;
   border-bottom: 2px solid var(--accent);
@@ -134,9 +155,10 @@ a.badge:hover {
 
 .site-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 16px;
+  gap: 8px 16px;
   padding: 28px 0 56px;
 }
 
@@ -158,7 +180,8 @@ a.badge:hover {
 
 .nav {
   display: flex;
-  gap: 14px;
+  flex-wrap: wrap;
+  gap: 4px 14px;
 }
 
 .nav a {
@@ -166,7 +189,8 @@ a.badge:hover {
   transition: color 150ms;
 }
 
-.nav a:hover {
+.nav a:hover,
+.nav a[aria-current="page"] {
   color: var(--text);
 }
 
@@ -454,7 +478,7 @@ a.badge {
 
 /* ---- [4] 푸터 ---- */
 
-footer {
+.site-footer {
   margin-top: 72px;
   padding-top: 20px;
   border-top: 2px solid var(--accent);
