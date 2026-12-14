@@ -56,7 +56,7 @@ def check(output):
         for url in re.findall(r'from\s+[\'\"]([^\'\"]+)', script.read_text(encoding='utf-8')):
             reference(script, url)
     assert {p.name for p in output.iterdir()} == set(packager['PUBLIC_PATHS']), 'Unexpected top-level deployment files'
-    for name in ('Playground', 'data', 'docs', 'scripts', '.git', 'AGENTS.md', 'DESIGN.md', 'README.md'):
+    for name in ('Playground', 'data', 'docs', 'scripts', '.git', 'AGENTS.md', 'README.md'):
         assert not (output / name).exists(), f'Private/source path in deployment: {name}'
     portfolio = (output / 'portfolio/index.html').read_text(encoding='utf-8')
     assert portfolio.count('<article ') == 6, 'All six portfolio cards must survive'

@@ -606,7 +606,7 @@ def page(title, body, up, draft=False, map_page=False):
 
 
 def fmt_range(start, end):
-    # DESIGN.md: ONE Mobile에는 en dash 글리프가 없다. 기간은 ~
+    # ONE Mobile에는 en dash 글리프가 없다(AGENTS.md 폰트). 기간은 ~
     s, e = dt.date.fromisoformat(start), dt.date.fromisoformat(end)
     nights = (e - s).days
     return f"{s.year}. {s.month}. {s.day} ~ {e.month}. {e.day} · {nights}박 {nights + 1}일"
