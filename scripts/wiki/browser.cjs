@@ -1,0 +1,46 @@
+const { chromium } = require('playwright-core');
+const assert = require('node:assert/strict');
+const code = require('fs').readFileSync(0,'utf8');
+(async () => {
+  const browser = await chromium.launch({channel:'chrome',headless:true,args:['--disable-background-networking']});
+  try {
+    const page = await browser.newPage({viewport:{width:375,height:780}});
+    const errors = [];
+    page.on('pageerror',e=>errors.push(e.message));
+    const base = 'http://'+process.argv[2]+'/';
+    const demo = 'http://127.0.0.1:'+process.argv[3]+'/';
+    await page.route('**/*',route=>[base,demo].some(p=>route.request().url().startsWith(p)) ? route.continue() : route.abort());
+    page.setDefaultTimeout(5000);
+    const fit = async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await page.goto(demo);
+    await fit();
+    await page.locator('input').fill('목차');
+    await page.locator('#results a').first().waitFor();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await page.waitForURL('**/w/*/');
+    assert.equal(await page.locator('h1').innerText(),'목차');
+    await fit();
+    await page.goto(base);
+    await page.locator('input').fill(code);
+    await page.locator('button').click();
+    await page.locator('.domains').waitFor();
+    await fit();
+    const search = page.locator('input');
+    await search.fill('hyperlink');
+    await page.locator('#results a').filter({hasText:'용어집링크'}).first().click();
+    await page.locator('h3:target').waitFor();
+    assert.equal(await page.locator('h3:target').innerText(),'링크');
+    await fit();
+    await page.setViewportSize({width:1280,height:900});
+    await search.fill('단일 원천');
+    await page.locator('#results a').first().click();
+    assert.equal(await page.locator('h1').innerText(),'단일 원천');
+    await fit();
+    await page.locator('button').click();
+    await page.locator('[name=code]').waitFor();
+    assert.equal((await page.request.get(base+'index.json')).status(),403);
+    assert.deepEqual(errors,[]);
+    console.log('Chrome mobile, desktop, search, keyboard, login, logout OK');
+  } finally {await browser.close();}
+})().catch(e=>{console.error(e); process.exitCode=1});

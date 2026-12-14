@@ -1,0 +1,85 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="same-origin"><link rel="icon" href="../../../assets/profile_icon.png">
+<title>LLM Wiki (카파시) · 위키</title><link rel="stylesheet" href="../../../style.css"><link rel="stylesheet" href="../../wiki.css">
+<script defer src="../../search.js"></script></head><body data-root="../../">
+<a class="skip" href="#main">본문으로</a><header class="site-header">
+      <a class="wordmark" href="/"><img src="/assets/profile_icon.png" alt="" aria-hidden="true" />장효제</a>
+      <nav class="nav" aria-label="주요 콘텐츠"><a href="/portfolio/">포트폴리오</a><a href="/travel/">여행</a><a href="/tool/">도구</a><a href="/wiki/" aria-current="page">위키</a></nav>
+    </header>
+<header class="bar"><nav><a class="brand" href="../../"><b>W</b>위키</a><span class="mode">공개</span>
+<div class="search"><input type="search" aria-label="위키 검색" placeholder="문서, 용어, 본문 검색" autocomplete="off">
+<div hidden id="results" aria-live="polite"></div></div></nav></header>
+<main id="main"><div class="layout"><article><div class="meta"><a href="../../#d-%EA%B3%B5%ED%86%B5">공통</a> · 자료 · 수집일 2026-12-10</div>
+<h1>LLM Wiki (카파시)</h1><p>카파시가 gist로 공개한 글. LLM으로 개인 지식 저장소를 만드는 방식을 설명한다. 구현이 아니라 생각의 틀만 전하고, 구체적인 것은 사용자와 LLM이 함께 정하라고 한다. 이 위키는 이 글을 바탕으로 만들었다.</p>
+<ul>
+<li>출처: <a rel="noreferrer" href="https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f">https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f</a></li>
+</ul>
+<h2 id="핵심 주장">핵심 주장</h2>
+<ul>
+<li>RAG는 질문할 때마다 지식을 처음부터 다시 찾는다. 쌓이는 것이 없다.</li>
+<li>대신 LLM이 위키를 <strong>점진적으로 쓰고 유지한다.</strong> 원본이 들어오면 기존 문서에 녹여 넣고, 연결을 갱신하고, 새 자료가 옛 주장과 어긋나는 곳을 표시한다.</li>
+<li>지식은 한 번 정리된 뒤 계속 최신으로 유지된다. 위키는 쌓여 가는 결과물이다.</li>
+<li>사람은 원본을 고르고, 탐색하고, 질문한다. 위키를 쓰고 관리하는 일은 LLM이 한다.</li>
+<li>비유: 옵시디언은 IDE, LLM은 프로그래머, 위키는 코드베이스.</li>
+</ul>
+<h2 id="세 층">세 층</h2>
+<table>
+<thead>
+<tr>
+  <th>층</th>
+  <th>내용</th>
+  <th>누가 쓰나</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>원본</td>
+  <td>고른 자료. 읽기만 하고 고치지 않는다</td>
+  <td>사용자가 고름</td>
+</tr>
+<tr>
+  <td>위키</td>
+  <td>LLM이 만든 마크다운 문서들</td>
+  <td>LLM</td>
+</tr>
+<tr>
+  <td>규칙 문서</td>
+  <td>구조·규칙·절차. 함께 고쳐 간다</td>
+  <td>사용자와 LLM</td>
+</tr>
+</tbody>
+</table>
+<h2 id="세 작업">세 작업</h2>
+<ul>
+<li><strong>수집</strong>: 원본을 읽고, 핵심을 사용자와 이야기하고, 요약 문서를 쓰고, 관련 문서를 갱신하고, 목록과 기록을 고친다. 원본 하나가 문서 10~15개를 건드릴 수 있다. 카파시는 하나씩 직접 지켜보며 수집하는 쪽을 선호한다.</li>
+<li><strong>질의</strong>: 위키에서 관련 문서를 읽고 근거와 함께 답한다. 좋은 답은 위키 문서로 다시 넣어 쌓는다.</li>
+<li><strong>점검</strong>: 모순, 낡은 주장, 들어오는 링크가 없는 문서, 문서가 없는 개념, 빠진 연결, 웹 검색으로 채울 빈 곳을 찾는다.</li>
+</ul>
+<h2 id="목록과 기록">목록과 기록</h2>
+<ul>
+<li><strong>목록</strong>: 내용 중심. 모든 문서를 링크와 한 줄 요약으로 모은다. 원본 100개, 문서 수백 개 규모까지는 이것만으로 충분하다고 한다.</li>
+<li><strong>기록</strong>: 시간 중심. 덧붙이기만 한다. 항목마다 <code>## [날짜] 작업 | 제목</code> 같은 일정한 머리말을 붙이면 <code>grep</code>으로 다룰 수 있다.</li>
+</ul>
+<h2 id="도구 제안">도구 제안</h2>
+<ul>
+<li>위키가 커지면 검색 도구가 필요하다. 예: qmd(로컬 마크다운 검색, CLI와 MCP 서버 제공)</li>
+<li>'Obsidian Web Clipper'(웹 글을 마크다운으로), 첨부 이미지 로컬 저장, 그래프 보기, Marp(슬라이드), Dataview(프론트매터 질의)</li>
+<li>위키는 마크다운 파일로 된 <code>git</code> 저장소일 뿐이다.</li>
+</ul>
+<h2 id="왜 되는가">왜 되는가</h2>
+<ul>
+<li>지식 저장소에서 힘든 일은 읽기나 생각이 아니라 장부 관리다. 사람은 유지 부담이 가치보다 빨리 커져서 위키를 버린다.</li>
+<li>LLM은 지루해하지 않고 연결 갱신을 잊지 않는다. 그래서 유지 비용이 거의 0이 된다.</li>
+<li>바네바 부시의 메멕스(1945)와 정신이 같다. 부시가 풀지 못한 &quot;누가 유지하나&quot;를 LLM이 맡는다.</li>
+</ul>
+<h2 id="이 위키에서 달리 정한 것">이 위키에서 달리 정한 것</h2>
+<p>카파시가 비워 둔 부분을 이 위키에서는 다음처럼 정했다. 자세한 내용은 AGENTS에 있다.</p>
+<ul>
+<li>본문 언어는 한국어 하나로 하고, 개념 하나에 표제어 하나를 쓴다().</li>
+<li>용어집은 수집하면서 키우고, 새 용어는 사용자가 확정한다.</li>
+<li><code>위키/</code> 아래는 폴더로 나누지 않고 프론트매터로 분류한다.</li>
+</ul>
+<section><h2>이 문서를 링크한 문서 (1)</h2><ul><li><a href="../../w/%EA%B7%B8%EB%9E%98%ED%94%84%20%EB%B7%B0%20%ED%99%9C%EC%9A%A9/">그래프 뷰 활용</a></li></ul></section></article><aside><details open><summary>목차</summary><a class="l2" href="#%ED%95%B5%EC%8B%AC%20%EC%A3%BC%EC%9E%A5">핵심 주장</a><a class="l2" href="#%EC%84%B8%20%EC%B8%B5">세 층</a><a class="l2" href="#%EC%84%B8%20%EC%9E%91%EC%97%85">세 작업</a><a class="l2" href="#%EB%AA%A9%EB%A1%9D%EA%B3%BC%20%EA%B8%B0%EB%A1%9D">목록과 기록</a><a class="l2" href="#%EB%8F%84%EA%B5%AC%20%EC%A0%9C%EC%95%88">도구 제안</a><a class="l2" href="#%EC%99%9C%20%EB%90%98%EB%8A%94%EA%B0%80">왜 되는가</a><a class="l2" href="#%EC%9D%B4%20%EC%9C%84%ED%82%A4%EC%97%90%EC%84%9C%20%EB%8B%AC%EB%A6%AC%20%EC%A0%95%ED%95%9C%20%EA%B2%83">이 위키에서 달리 정한 것</a></details></aside></div></main><footer class="foot"><a href="../../">전체 문서</a><a href="#">맨 위로</a></footer><footer class="site-footer" id="contact">
+      <p class="links"><a href="mailto:gywpjang@naver.com">gywpjang@naver.com</a><a href="https://github.com/hyojeb1" rel="noreferrer noopener">GitHub</a></p>
+    </footer></body></html>

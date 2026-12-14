@@ -1,0 +1,25 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="same-origin"><link rel="icon" href="../../../assets/profile_icon.png">
+<title>GitHub Docs - Understanding GitHub Actions · 위키</title><link rel="stylesheet" href="../../../style.css"><link rel="stylesheet" href="../../wiki.css">
+<script defer src="../../search.js"></script></head><body data-root="../../">
+<a class="skip" href="#main">본문으로</a><header class="site-header">
+      <a class="wordmark" href="/"><img src="/assets/profile_icon.png" alt="" aria-hidden="true" />장효제</a>
+      <nav class="nav" aria-label="주요 콘텐츠"><a href="/portfolio/">포트폴리오</a><a href="/travel/">여행</a><a href="/tool/">도구</a><a href="/wiki/" aria-current="page">위키</a></nav>
+    </header>
+<header class="bar"><nav><a class="brand" href="../../"><b>W</b>위키</a><span class="mode">공개</span>
+<div class="search"><input type="search" aria-label="위키 검색" placeholder="문서, 용어, 본문 검색" autocomplete="off">
+<div hidden id="results" aria-live="polite"></div></div></nav></header>
+<main id="main"><div class="layout"><article><div class="meta"><a href="../../#d-git">git</a> · 자료 · 수집일 2026-12-14</div>
+<h1>GitHub Docs - Understanding GitHub Actions</h1><p>GitHub Actions의 공식 개요.</p>
+<ul>
+<li>출처: <a rel="noreferrer" href="https://docs.github.com/en/actions/get-started/understand-github-actions">https://docs.github.com/en/actions/get-started/understand-github-actions</a></li>
+<li>원문: &quot;a continuous integration and continuous delivery (CI/CD) platform that allows you to automate your build, test, and deployment pipeline.&quot;</li>
+<li>구성: 'event'(push 등)가 'workflow'를 일으키고, 'workflow'는 'job'들로, 'job'은 차례로 도는 'step'들로 이루어진다. 각 'step'은 셸 명령이거나 'action'(재사용 부품, 예: 저장소 내려받기)이다.</li>
+<li>'workflow'는 저장소의 <code>.github/workflows</code> 폴더에 YAML 파일로 둔다.</li>
+<li>'runner'는 'workflow'를 실행하는 서버다. 실행마다 새로 만든 가상 머신에서 돈다.</li>
+<li>주의: 여기의 'workflow'는 용어집의 워크플로(LLM이 아니라 코드가 다음 단계를 정하는 구조)와 다른 말이다.</li>
+</ul>
+</article></div></main><footer class="foot"><a href="../../">전체 문서</a><a href="#">맨 위로</a></footer><footer class="site-footer" id="contact">
+      <p class="links"><a href="mailto:gywpjang@naver.com">gywpjang@naver.com</a><a href="https://github.com/hyojeb1" rel="noreferrer noopener">GitHub</a></p>
+    </footer></body></html>

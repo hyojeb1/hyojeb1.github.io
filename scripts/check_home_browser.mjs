@@ -7,9 +7,9 @@ import { join, resolve } from 'node:path';
 import assert from 'node:assert/strict';
 import { placeWorld, squareName } from '../home/world.js';
 
-// 시드를 고정해 test_home.mjs와 같은 배치(b1 나이트, e3 포트폴리오, c6 여행, d2 Tool)로 검사한다.
+// 시드를 고정해 test_home.mjs와 같은 배치(b1 나이트, e3 포트폴리오, c6 여행, d2 도구, b6 위키)로 검사한다.
 const SEED = 53865481;
-const world = placeWorld(SEED, [{}, {}, {}]); // 좌표만 쓴다. 문구는 페이지의 카드에서 읽는다.
+const world = placeWorld(SEED, [{}, {}, {}, {}]); // 좌표만 쓴다. 문구는 페이지의 카드에서 읽는다.
 import { shortestPath } from '../home/rules.js';
 
 const base = process.env.HYOJE_TEST_URL || 'http://127.0.0.1:8765/';

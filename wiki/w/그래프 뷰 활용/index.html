@@ -1,0 +1,34 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="same-origin"><link rel="icon" href="../../../assets/profile_icon.png">
+<title>그래프 뷰 활용 · 위키</title><link rel="stylesheet" href="../../../style.css"><link rel="stylesheet" href="../../wiki.css">
+<script defer src="../../search.js"></script></head><body data-root="../../">
+<a class="skip" href="#main">본문으로</a><header class="site-header">
+      <a class="wordmark" href="/"><img src="/assets/profile_icon.png" alt="" aria-hidden="true" />장효제</a>
+      <nav class="nav" aria-label="주요 콘텐츠"><a href="/portfolio/">포트폴리오</a><a href="/travel/">여행</a><a href="/tool/">도구</a><a href="/wiki/" aria-current="page">위키</a></nav>
+    </header>
+<header class="bar"><nav><a class="brand" href="../../"><b>W</b>위키</a><span class="mode">공개</span>
+<div class="search"><input type="search" aria-label="위키 검색" placeholder="문서, 용어, 본문 검색" autocomplete="off">
+<div hidden id="results" aria-live="polite"></div></div></nav></header>
+<main id="main"><div class="layout"><article><div class="meta"><a href="../../#d-%EA%B3%B5%ED%86%B5">공통</a> · 개념</div>
+<h1>그래프 뷰 활용</h1><p>이 위키에서 옵시디언 그래프 뷰로 무엇을 얻을 수 있는지 정리한다. 근거: <a href="../../w/Obsidian%20%EB%8F%84%EC%9B%80%EB%A7%90%20-%20Graph%20view/">Obsidian 도움말 - Graph view</a>, <a href="../../w/Obsidian%20%EB%8F%84%EC%9B%80%EB%A7%90%20-%20Backlinks/">Obsidian 도움말 - Backlinks</a>, <a href="../../w/Obsidian%20%EB%8F%84%EC%9B%80%EB%A7%90%20-%20Introduction%20to%20Bases/">Obsidian 도움말 - Introduction to Bases</a>.</p>
+<h2 id="지금 그래프가 쓸모없어 보이는 이유">지금 그래프가 쓸모없어 보이는 이유</h2>
+<p>2026-12-11 기준으로 들어오는 링크가 가장 많은 문서는 (15개)이고, 나가는 링크가 가장 많은 문서는 목록(19개)이다. 그래서 그래프가 이 두 허브에 묶여 버린다.</p>
+<p>더 근본적인 이유는 <strong>그래프의 노드가 파일 단위</strong>라는 점이다. 이 위키의 개념(표제어)은 대부분 용어집 한 파일 안의 제목으로 있다. 그래서 <code>[[용어집#단일 원천]]</code>과 <code>[[용어집#워크플로]]</code>는 그래프에서 모두 같은 '용어집' 노드로 합쳐진다. 개념 사이의 관계는 그래프에 나타나지 않는다.</p>
+<h2 id="쓸모 있게 보는 법">쓸모 있게 보는 법</h2>
+<ol>
+<li><strong>허브를 빼고 본다.</strong> 필터 검색어에 <code>-file:용어집 -file:목록 -file:기록</code>을 넣는다. 그러면 자료 문서와 개념 문서 사이의 연결만 남는다.</li>
+<li><strong>도메인별로 색을 입힌다.</strong> 그룹 검색어로 <code>[도메인:LLM]</code>, <code>[도메인:소프트웨어 설계]</code> 등을 쓴다. 어느 도메인이 커지고 있는지, 도메인을 넘나드는 연결이 어디인지 보인다.</li>
+<li><strong>로컬 그래프를 쓴다.</strong> 개념 문서(예: 단일 원천)를 열고 로컬 그래프를 보면, 그 개념을 뒷받침하는 자료 문서들이 한눈에 보인다.</li>
+<li><strong>시간 경과 애니메이션</strong>으로 위키가 자라 온 순서를 본다.</li>
+</ol>
+<h2 id="그래프보다 먼저 쓸 것">그래프보다 먼저 쓸 것</h2>
+<ul>
+<li><strong>백링크의 'Unlinked mentions'</strong>: 개념 문서 이름이 다른 문서에 링크 없이 적힌 곳을 찾아 준다. 다만 노트 이름 기준이라, 용어집 안의 제목에는 쓸 수 없다.</li>
+<li><strong>'Bases'</strong>: 프론트매터의 종류와 도메인으로 표를 만들 수 있다. 사람이 보기에는 목록보다 낫다. 다만 LLM은 질의할 때 목록을 읽어야 하므로 목록은 그대로 둔다. 목록과 프론트매터가 어긋나는지는 <code>도구/점검.py</code>가 확인한다.</li>
+</ul>
+<h2 id="판단">판단</h2>
+<p>그래프 뷰의 가치는 <strong>개념 문서가 늘어날수록</strong> 커진다. 지금처럼 개념이 용어집 안에만 있으면 그래프는 허브 두 개만 보여 준다. 카파시가 개념 문서를 권한 이유와 같다(<a href="../../w/LLM%20Wiki%20%28%EC%B9%B4%ED%8C%8C%EC%8B%9C%29/">LLM Wiki (카파시)</a>).</p>
+<section><h2>이 문서를 링크한 문서 (4)</h2><ul><li><a href="../../w/Obsidian%20%EB%8F%84%EC%9B%80%EB%A7%90%20-%20Backlinks/">Obsidian 도움말 - Backlinks</a></li><li><a href="../../w/Obsidian%20%EB%8F%84%EC%9B%80%EB%A7%90%20-%20Graph%20view/">Obsidian 도움말 - Graph view</a></li><li><a href="../../w/Obsidian%20%EB%8F%84%EC%9B%80%EB%A7%90%20-%20Introduction%20to%20Bases/">Obsidian 도움말 - Introduction to Bases</a></li><li><a href="../../w/Obsidian%20%EB%8F%84%EC%9B%80%EB%A7%90%20-%20Search/">Obsidian 도움말 - Search</a></li></ul></section></article><aside><details open><summary>목차</summary><a class="l2" href="#%EC%A7%80%EA%B8%88%20%EA%B7%B8%EB%9E%98%ED%94%84%EA%B0%80%20%EC%93%B8%EB%AA%A8%EC%97%86%EC%96%B4%20%EB%B3%B4%EC%9D%B4%EB%8A%94%20%EC%9D%B4%EC%9C%A0">지금 그래프가 쓸모없어 보이는 이유</a><a class="l2" href="#%EC%93%B8%EB%AA%A8%20%EC%9E%88%EA%B2%8C%20%EB%B3%B4%EB%8A%94%20%EB%B2%95">쓸모 있게 보는 법</a><a class="l2" href="#%EA%B7%B8%EB%9E%98%ED%94%84%EB%B3%B4%EB%8B%A4%20%EB%A8%BC%EC%A0%80%20%EC%93%B8%20%EA%B2%83">그래프보다 먼저 쓸 것</a><a class="l2" href="#%ED%8C%90%EB%8B%A8">판단</a></details></aside></div></main><footer class="foot"><a href="../../">전체 문서</a><a href="#">맨 위로</a></footer><footer class="site-footer" id="contact">
+      <p class="links"><a href="mailto:gywpjang@naver.com">gywpjang@naver.com</a><a href="https://github.com/hyojeb1" rel="noreferrer noopener">GitHub</a></p>
+    </footer></body></html>

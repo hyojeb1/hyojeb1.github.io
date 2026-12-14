@@ -1,0 +1,33 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="same-origin"><link rel="icon" href="../../../assets/profile_icon.png">
+<title>영상 - All Code Is Slop (Except Mine) · 위키</title><link rel="stylesheet" href="../../../style.css"><link rel="stylesheet" href="../../wiki.css">
+<script defer src="../../search.js"></script></head><body data-root="../../">
+<a class="skip" href="#main">본문으로</a><header class="site-header">
+      <a class="wordmark" href="/"><img src="/assets/profile_icon.png" alt="" aria-hidden="true" />장효제</a>
+      <nav class="nav" aria-label="주요 콘텐츠"><a href="/portfolio/">포트폴리오</a><a href="/travel/">여행</a><a href="/tool/">도구</a><a href="/wiki/" aria-current="page">위키</a></nav>
+    </header>
+<header class="bar"><nav><a class="brand" href="../../"><b>W</b>위키</a><span class="mode">공개</span>
+<div class="search"><input type="search" aria-label="위키 검색" placeholder="문서, 용어, 본문 검색" autocomplete="off">
+<div hidden id="results" aria-live="polite"></div></div></nav></header>
+<main id="main"><div class="layout"><article><div class="meta"><a href="../../#d-%EC%86%8C%ED%94%84%ED%8A%B8%EC%9B%A8%EC%96%B4%20%EC%84%A4%EA%B3%84">소프트웨어 설계</a> · 자료 · 수집일 2026-12-11</div>
+<h1>영상 - All Code Is Slop (Except Mine)</h1><p>Lauren Tan(poteto)의 AI Engineer 발표(2026-11-14, 약 17분). SpaceXSI의 그록 봇 팀이 에이전트로 한 달에 PR 11,000개를 내고도 되돌림 비율을 약 0.5%로 유지한 방법이다. 사용자는 한국어 해설 영상(<a href="../../w/%EC%98%81%EC%83%81%20-%20AI%20%EC%BD%94%EB%93%9C%20%EC%8A%AC%EB%A1%AD%20%EC%95%88%20%EB%A7%8C%EB%93%9C%EB%8A%94%20%EB%B2%95%20%28AgentOS%29/">영상 - AI 코드 슬롭 안 만드는 법 (AgentOS)</a>)으로 보았다.</p>
+<ul>
+<li>출처: <a rel="noreferrer" href="https://www.youtube.com/watch?v=O_zcc6Xl12g">https://www.youtube.com/watch?v=O_zcc6Xl12g</a></li>
+<li>원본은 자동 생성 자막이라 고유명사 오인식이 있다.</li>
+</ul>
+<h2 id="핵심">핵심</h2>
+<ul>
+<li>에이전트 시대 개발자의 일은 생산량을 크게 늘리면서 품질을 지키는 것이다. 발표자는 이것을 '신뢰'의 문제로 본다.</li>
+<li>투자 순서(역피라미드): 코드베이스(API 설계, 아키텍처) → 결정론적 검사(린트, 타입, 테스트) → 검증(런타임, 형식) → 마지막으로 글(규칙, 스킬, agents.md).</li>
+<li>코드베이스는 에이전트의 가장 큰 입력이다. 우회 코드나 낡은 패턴은 다음 에이전트가 그대로 베낀다. 그래서 코드베이스를 정원처럼 가꾼다.</li>
+<li>주석은 금방 낡고 강제할 수 없으며, 에이전트가 잘못을 정당화하는 핑계가 된다. 그래서 주석을 99% 금지하고, 근본 원인을 고치라는 오류 메시지를 주는 린트로 바꿨다.</li>
+<li>원칙: 에이전트를 교정할 때마다 규칙 문서에 한 줄 더 적지 말고 결정론적 검사나 설계로 바꾼다. 쌓이면 코드 리뷰에서 볼 것이 줄어든다.</li>
+<li>토큰의 대부분(한 사례는 70%)을 검증에 쓴다. 코드 리뷰는 영상, 스크린샷, 형식 검증 같은 검증 결과물을 보는 일로 바뀌었다.</li>
+<li>안쪽 루프가 슬롭을 만들면, 그 루프를 자동화해도 슬롭만 늘어난다. 자동화보다 기반이 먼저다.</li>
+</ul>
+<h2 id="원천과의 관계">원천과의 관계</h2>
+<p>이 발표는 '원천'이나 '단일 원천'이라는 말을 쓰지 않는다. 다만 &quot;진실은 글이 아니라 구조(코드, 검사)에 둔다&quot;는 주장은 단일 원천과 이어진다. 같은 규칙을 주석과 코드 두 곳에 두면 주석이 낡아 어긋나기 때문이다.</p>
+<section><h2>이 문서를 링크한 문서 (2)</h2><ul><li><a href="../../w/pstack%20-%20principle-encode-lessons-in-structure/">pstack - principle-encode-lessons-in-structure</a></li><li><a href="../../w/%EC%98%81%EC%83%81%20-%20AI%20%EC%BD%94%EB%93%9C%20%EC%8A%AC%EB%A1%AD%20%EC%95%88%20%EB%A7%8C%EB%93%9C%EB%8A%94%20%EB%B2%95%20%28AgentOS%29/">영상 - AI 코드 슬롭 안 만드는 법 (AgentOS)</a></li></ul></section></article><aside><details open><summary>목차</summary><a class="l2" href="#%ED%95%B5%EC%8B%AC">핵심</a><a class="l2" href="#%EC%9B%90%EC%B2%9C%EA%B3%BC%EC%9D%98%20%EA%B4%80%EA%B3%84">원천과의 관계</a></details></aside></div></main><footer class="foot"><a href="../../">전체 문서</a><a href="#">맨 위로</a></footer><footer class="site-footer" id="contact">
+      <p class="links"><a href="mailto:gywpjang@naver.com">gywpjang@naver.com</a><a href="https://github.com/hyojeb1" rel="noreferrer noopener">GitHub</a></p>
+    </footer></body></html>

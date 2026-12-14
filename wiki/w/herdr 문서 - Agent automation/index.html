@@ -1,0 +1,31 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="same-origin"><link rel="icon" href="../../../assets/profile_icon.png">
+<title>herdr 문서 - Agent automation · 위키</title><link rel="stylesheet" href="../../../style.css"><link rel="stylesheet" href="../../wiki.css">
+<script defer src="../../search.js"></script></head><body data-root="../../">
+<a class="skip" href="#main">본문으로</a><header class="site-header">
+      <a class="wordmark" href="/"><img src="/assets/profile_icon.png" alt="" aria-hidden="true" />장효제</a>
+      <nav class="nav" aria-label="주요 콘텐츠"><a href="/portfolio/">포트폴리오</a><a href="/travel/">여행</a><a href="/tool/">도구</a><a href="/wiki/" aria-current="page">위키</a></nav>
+    </header>
+<header class="bar"><nav><a class="brand" href="../../"><b>W</b>위키</a><span class="mode">공개</span>
+<div class="search"><input type="search" aria-label="위키 검색" placeholder="문서, 용어, 본문 검색" autocomplete="off">
+<div hidden id="results" aria-live="polite"></div></div></nav></header>
+<main id="main"><div class="layout"><article><div class="meta"><a href="../../#d-LLM">LLM</a> · 자료 · 수집일 2026-12-11</div>
+<h1>herdr 문서 - Agent automation</h1><p>herdr로 여러 코딩 에이전트를 조율하는 방법(안정판 0.9.5).</p>
+<h2 id="핵심">핵심</h2>
+<ul>
+<li>원문: &quot;A script can control them, or one agent can create work for other agents, inspect their state, and collect their results.&quot;</li>
+<li>조작 단위는 셋이다. 배치('workspace', 'tab', 'pane' 구조), 'pane'(터미널 하나: 명령 실행, 입력, 출력 읽기, 출력 기다리기), 'agent'(알아본 코딩 에이전트: 시작, 지시, 상태 기다리기).</li>
+<li><code>herdr agent start 이름 --kind 종류</code>로 빈 'pane'에서 에이전트를 띄운다. 종류에는 <code>claude</code>(클로드 코드), <code>codex</code>(코덱스), <code>grok</code>, <code>cursor</code> 등 20여 개가 있다. herdr가 에이전트를 직접 제공하는 것이 아니라, 각 에이전트의 실행 파일을 'pane' 안에서 실행한다.</li>
+<li><code>herdr agent prompt 이름 &quot;지시&quot; --wait</code>로 일을 맡기고 끝날 때까지 기다린 뒤, <code>herdr agent read</code>로 결과를 읽는다.</li>
+</ul>
+<h2 id="이 위키의 용어로 보면">이 위키의 용어로 보면</h2>
+<ul>
+<li>한 에이전트가 다른 에이전트들에게 일을 맡기고 결과를 모으면 오케스트레이터-워커 모양의 멀티에이전트 오케스트레이션이다.</li>
+<li>같은 명령을 스크립트가 정해진 순서로 실행하면, 다음 단계를 코드가 정하므로 워크플로다(에이전트).</li>
+<li>각 에이전트는 별개 프로세스다. 한 세션 안에서 위임받는 서브에이전트와는 다르다.</li>
+<li>서로 다른 회사의 에이전트(예: 클로드 코드와 코덱스)를 한 멀티에이전트 오케스트레이션 안에 섞을 수 있다. 클로드 코드의 서브에이전트는 클로드끼리만 가능하다.</li>
+</ul>
+<section><h2>이 문서를 링크한 문서 (1)</h2><ul><li><a href="../../w/herdr%20%EB%AC%B8%EC%84%9C%20-%20Herdr%20documentation/">herdr 문서 - Herdr documentation</a></li></ul></section></article><aside><details open><summary>목차</summary><a class="l2" href="#%ED%95%B5%EC%8B%AC">핵심</a><a class="l2" href="#%EC%9D%B4%20%EC%9C%84%ED%82%A4%EC%9D%98%20%EC%9A%A9%EC%96%B4%EB%A1%9C%20%EB%B3%B4%EB%A9%B4">이 위키의 용어로 보면</a></details></aside></div></main><footer class="foot"><a href="../../">전체 문서</a><a href="#">맨 위로</a></footer><footer class="site-footer" id="contact">
+      <p class="links"><a href="mailto:gywpjang@naver.com">gywpjang@naver.com</a><a href="https://github.com/hyojeb1" rel="noreferrer noopener">GitHub</a></p>
+    </footer></body></html>

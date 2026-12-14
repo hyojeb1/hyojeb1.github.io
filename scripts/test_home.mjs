@@ -4,9 +4,9 @@ import { createWorld, inBounds, placeWorld, key, same, squareName } from '../hom
 import { legalMoves, isLegalMove, shortestPath } from '../home/rules.js';
 import { Movement } from '../home/movement.js';
 
-// check_home_browser.mjs와 같은 시드. 예전 고정 배치(b1 · e3 · c6 · d2)를 낸다.
+// check_home_browser.mjs와 같은 시드. 고정 배치(b1 · e3 · c6 · d2 · b6)를 낸다.
 const TEST_SEED = 53865481;
-const places = ['a', 'b', 'c'].map(title => ({ title, description: title + '!', url: '/' + title + '/' }));
+const places = ['a', 'b', 'c', 'd'].map(title => ({ title, description: title + '!', url: '/' + title + '/' }));
 const world = placeWorld(TEST_SEED, places);
 const empty = (width = 8, height = width, extra = {}) => createWorld({ width, height, start: { x: 0, y: 0 }, ...extra });
 
@@ -31,10 +31,10 @@ test('BFS finds the known minimum and handles the start, invalid goals and disco
   assert.equal(shortestPath(empty(2), w.start, { x: 1, y: 1 }), null);
 });
 
-test('seeded placement: four distinct squares, knight off every place, all places reachable', () => {
+test('seeded placement: five distinct squares, knight off every place, all places reachable', () => {
   for (let seed = 0; seed < 1000; seed++) {
     const w = placeWorld(seed, places);
-    assert.equal(new Set([w.start, ...w.destinations].map(key)).size, 4, 'seed ' + seed);
+    assert.equal(new Set([w.start, ...w.destinations].map(key)).size, 5, 'seed ' + seed);
     assert.deepEqual(w.destinations.map(({ x, y, ...place }) => place), places);
     for (const place of w.destinations) assert.ok(shortestPath(w, w.start, place).length > 1, 'seed ' + seed);
   }
@@ -42,8 +42,8 @@ test('seeded placement: four distinct squares, knight off every place, all place
   assert.notDeepEqual(placeWorld(1, places), placeWorld(2, places));
 });
 
-test('the browser-check seed reproduces b1, e3, c6, d2 and reaches all 64 squares', () => {
-  assert.deepEqual([world.start, ...world.destinations].map(squareName), ['b1', 'e3', 'c6', 'd2']);
+test('the browser-check seed reproduces b1, e3, c6, d2, b6 and reaches all 64 squares', () => {
+  assert.deepEqual([world.start, ...world.destinations].map(squareName), ['b1', 'e3', 'c6', 'd2', 'b6']);
   for (let y = 0; y < world.height; y++) for (let x = 0; x < world.width; x++) {
     const goal = { x, y };
     const path = shortestPath(world, world.start, goal);

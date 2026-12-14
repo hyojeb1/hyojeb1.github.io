@@ -1,0 +1,11 @@
+{
+ "herdr 문서 - Herdr documentation": [
+  "> 주의(2026-12-11): 이 문서는 [[용어집#Herdr TUI|Herdr TUI]](예전 제품, 명령 `herdr`)를 다룬다. 사용자가 쓰는 것은 지금의 herdr, 곧 `herdr-app`과 [[용어집#herdr-core|herdr-core]](명령 `hc`)다([[herdr-core 설명서 (hc --skill)]])."
+ ],
+ "herdr 문서 - Concepts": [
+  "> 주의(2026-12-11): 이 문서는 [[용어집#Herdr TUI|Herdr TUI]](예전 제품, 명령 `herdr`)를 다룬다. 사용자가 쓰는 것은 지금의 herdr, 곧 `herdr-app`과 [[용어집#herdr-core|herdr-core]](명령 `hc`)다([[herdr-core 설명서 (hc --skill)]])."
+ ],
+ "herdr 문서 - Agent automation": [
+  "> 주의(2026-12-11): 이 문서는 [[용어집#Herdr TUI|Herdr TUI]](예전 제품, 명령 `herdr`)를 다룬다. 사용자가 쓰는 것은 지금의 herdr, 곧 `herdr-app`과 [[용어집#herdr-core|herdr-core]](명령 `hc`)다([[herdr-core 설명서 (hc --skill)]])."
+ ]
+}

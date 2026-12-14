@@ -1,0 +1,40 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="same-origin"><link rel="icon" href="../../../assets/profile_icon.png">
+<title>herdr-core 설명서 (hc --skill) · 위키</title><link rel="stylesheet" href="../../../style.css"><link rel="stylesheet" href="../../wiki.css">
+<script defer src="../../search.js"></script></head><body data-root="../../">
+<a class="skip" href="#main">본문으로</a><header class="site-header">
+      <a class="wordmark" href="/"><img src="/assets/profile_icon.png" alt="" aria-hidden="true" />장효제</a>
+      <nav class="nav" aria-label="주요 콘텐츠"><a href="/portfolio/">포트폴리오</a><a href="/travel/">여행</a><a href="/tool/">도구</a><a href="/wiki/" aria-current="page">위키</a></nav>
+    </header>
+<header class="bar"><nav><a class="brand" href="../../"><b>W</b>위키</a><span class="mode">공개</span>
+<div class="search"><input type="search" aria-label="위키 검색" placeholder="문서, 용어, 본문 검색" autocomplete="off">
+<div hidden id="results" aria-live="polite"></div></div></nav></header>
+<main id="main"><div class="layout"><article><div class="meta"><a href="../../#d-LLM">LLM</a> · 자료 · 수집일 2026-12-11</div>
+<h1>herdr-core 설명서 (hc --skill)</h1><p>herdr-core의 명령 <code>hc</code>(0.1.23)가 <code>hc --skill</code>로 출력하는 설명서. 에이전트가 다른 에이전트와 프로그램을 부리는 법을 담았다. 첫 줄에서 이것은 예전 터미널 멀티플렉서 <code>herdr</code>(Herdr TUI)가 아니라고 밝힌다.</p>
+<h2 id="일 맡기기">일 맡기기</h2>
+<ul>
+<li>에이전트가 <code>hc run</code>으로 띄운 터미널은 그 에이전트의 <strong>자식</strong>이다. 부모가 끝나면 자식도 끝난다(<code>--outlive-parent</code>로 예외).</li>
+<li>에이전트를 띄울 때는 항상 <code>--bg</code>, 이름(<code>--name</code>), 정확한 범위를 준다. 첫 일은 <code>hc run</code>에 함께 넣는다. 부팅 중인 에이전트에게 보낸 말은 사라질 수 있다.</li>
+<li>자식에게 &quot;끝나거나 막히면 <code>hc send $HC_TERMINAL_ID</code>로 보고하라&quot;고 시킨다. 보고는 <code>&lt;hc from=&quot;t7 review&quot;&gt;…&lt;/hc&gt;</code> 꼴로 부모의 입력에 도착한다. 긴 답은 파일에 쓰고 경로만 보낸다.</li>
+<li>자식이 막히거나(<code>blocked</code>), 오류가 나거나, 끝나면 <code>hc</code>가 부모에게 알려 준다.</li>
+<li>역할을 미리 정해 두려면 템플릿(<code>~/.config/herdr-core/templates/&lt;이름&gt;.md</code>)을 쓴다. 프론트매터에 명령과 모델, 본문에 지시를 둔다.</li>
+<li>코덱스는 <code>--no-daemon</code>으로 실행해야 한다. 아니면 명령이 <code>hc</code> 밖에서 실행된다.</li>
+</ul>
+<h2 id="기다리기">기다리기</h2>
+<ul>
+<li><code>hc wait --children all</code>(자식이 모두 멈출 때까지), <code>hc wait --children any</code>(다음 소식까지). 잠들거나 폴링하지 않는다. 한 번의 도구 호출에 <code>hc wait</code> 하나만 쓴다. 보고는 도구 호출이 끝나야 도착한다.</li>
+<li>빌드나 테스트처럼 오래 걸리는 명령은 자기 셸에서 돌리지 말고 <code>hc run --bg</code>로 터미널에 맡긴다. 그래야 기다리는 동안에도 보고를 받을 수 있다.</li>
+</ul>
+<h2 id="다른 컴퓨터">다른 컴퓨터</h2>
+<ul>
+<li><code>hc machine add</code>로 SSH 등으로 다른 컴퓨터를 붙이고, <code>hc run --on &lt;컴퓨터&gt;</code>로 거기서 에이전트를 띄운다. 그 터미널도 같은 목록에 보인다.</li>
+</ul>
+<h2 id="상태">상태</h2>
+<ul>
+<li>상태(<code>idle</code>, <code>working</code>, <code>done</code>, <code>blocked</code>, <code>error</code>)는 프로그램이 직접 보고한 것이다(OSC 7501). 화면 글자로 짐작하지 않는다.</li>
+<li>일을 받아들이면 <code>hc kill</code>, <code>hc rm</code>으로 정리한다. 사용자의 코어를 멈추거나 재시작하지 않는다.</li>
+</ul>
+<section><h2>이 문서를 링크한 문서 (2)</h2><ul><li><a href="../../w/Herdr%20%EC%9B%B9%EC%82%AC%EC%9D%B4%ED%8A%B8%20-%20core/">Herdr 웹사이트 - core</a></li><li><a href="../../w/Herdr%20%EC%9B%B9%EC%82%AC%EC%9D%B4%ED%8A%B8%20-%20guide/">Herdr 웹사이트 - guide</a></li></ul></section></article><aside><details open><summary>목차</summary><a class="l2" href="#%EC%9D%BC%20%EB%A7%A1%EA%B8%B0%EA%B8%B0">일 맡기기</a><a class="l2" href="#%EA%B8%B0%EB%8B%A4%EB%A6%AC%EA%B8%B0">기다리기</a><a class="l2" href="#%EB%8B%A4%EB%A5%B8%20%EC%BB%B4%ED%93%A8%ED%84%B0">다른 컴퓨터</a><a class="l2" href="#%EC%83%81%ED%83%9C">상태</a></details></aside></div></main><footer class="foot"><a href="../../">전체 문서</a><a href="#">맨 위로</a></footer><footer class="site-footer" id="contact">
+      <p class="links"><a href="mailto:gywpjang@naver.com">gywpjang@naver.com</a><a href="https://github.com/hyojeb1" rel="noreferrer noopener">GitHub</a></p>
+    </footer></body></html>
