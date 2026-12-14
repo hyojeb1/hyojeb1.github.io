@@ -156,7 +156,7 @@ try {
   await capture('home-board-desktop');
   report('desktop board, coordinate labels, initial selection state and side panel');
 
-  for (let i = 0; i < 7; i++) await press('Tab', 'Tab', 9);
+  for (let i = 0; i < destinations.length + 3; i++) await press('Tab', 'Tab', 9);
   assert.equal(await evaluate('document.activeElement.dataset.square'), 'b1');
   await press('Enter', 'Enter', 13);
   assert.equal(await dots(), 3);
@@ -209,18 +209,6 @@ try {
   assert.equal(await evaluate('location.pathname'), '/');
   report('automatic route cancels after the current landing and can be restarted');
 
-  await click(square('c6'));
-  await click(square('e5'));
-  await until(async () => await position() === 'e5');
-  await click(square('e5'));
-  assert.ok(await evaluate("document.querySelector('[data-square=g6]').classList.contains('is-legal')"));
-  await click(square('g6'));
-  assert.equal(await evaluate("document.getElementById('place-title').textContent"), '체스');
-  assert.equal(await evaluate("document.getElementById('page-open').getAttribute('href')"), '/chess/');
-  await until(async () => await position() === 'g6');
-  assert.equal(await evaluate('location.pathname'), '/');
-  report('clicking a legal destination moves the knight and opens its panel');
-
   await load(1280, 950);
   assert.ok(await evaluate("matchMedia('(pointer: fine)').matches"));
   await click(square('b1'));
@@ -266,7 +254,14 @@ try {
   await click(square('d2'));
   assert.equal(await position(), 'b1');
   assert.equal(await evaluate("document.getElementById('place-title').textContent"), 'Tool');
+  await click(square('b1'));
+  assert.ok(await evaluate("document.querySelector('[data-square=d2]').classList.contains('is-legal')"));
+  await click(square('d2'));
+  await until(async () => await position() === 'd2');
+  assert.equal(await evaluate("document.getElementById('place-title').textContent"), 'Tool');
   assert.equal(await evaluate("document.getElementById('page-open').getAttribute('href')"), '/tool/');
+  assert.equal(await evaluate('location.pathname'), '/');
+  report('clicking a legal destination moves the knight and opens its panel');
   await click('#page-open');
   await until(() => evaluate("location.pathname === '/tool/' && document.readyState === 'complete'"));
   assert.equal(await evaluate("document.querySelector('.site-header nav a[aria-current=page]').textContent"), 'Tool');

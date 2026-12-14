@@ -25,7 +25,6 @@ export const world = createWorld({
   destinations: [
     { x: 4, y: 2, title: '포트폴리오', url: '/portfolio/', description: '게임과 엔진, 그리고 만드는 도구들. 직접 만든 작업물을 모아 두었습니다.' },
     { x: 2, y: 5, title: '여행', url: '/travel/', description: '다녀온 곳에서 가져온 사진과 메모. 잠깐 다른 풍경으로 떠나 보세요.' },
-    { x: 6, y: 5, title: '체스', url: '/chess/', description: '한 수씩 쌓인 기록을 들여다보는 곳. 내 체스 전적과 오프닝을 살펴봅니다.' },
     { id: 'tool', x: 3, y: 1, title: 'Tool', url: '/tool/', description: '한글을 지원하는 RSVP 속독 리더' },
   ],
 });

@@ -32,12 +32,14 @@ test('the home starts at b1, retains its destinations and can reach all 64 squar
   assert.deepEqual(world.destinations.map(place => [squareName(place), place.title, place.url]), [
     ['e3', '포트폴리오', '/portfolio/'],
     ['c6', '여행', '/travel/'],
-    ['g6', '체스', '/chess/'],
     ['d2', 'Tool', '/tool/'],
   ]);
   const tool = world.destinations.find(place => place.id === 'tool');
   assert.ok(tool);
-  for (const place of world.destinations) assert.ok(shortestPath(world, place, tool));
+  for (const place of world.destinations) {
+    assert.ok(shortestPath(world, world.start, place), place.title);
+    assert.ok(shortestPath(world, place, tool));
+  }
   for (let y = 0; y < world.height; y++) for (let x = 0; x < world.width; x++) {
     const goal = { x, y };
     const path = shortestPath(world, world.start, goal);

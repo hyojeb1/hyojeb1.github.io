@@ -563,7 +563,7 @@ def pick_files(folder):
 
 # ---------- HTML ----------
 
-# chess/index.html 과 같은 이유: /travel -> /travel/ 리다이렉트가 없으면 상대 경로가 전부 깨진다.
+# 서버에서 /travel에 끝 슬래시를 붙이지 않으면 상대 경로가 깨진다.
 SLASH_FIX = """<script>
 if (!location.pathname.endsWith('/') && !location.pathname.endsWith('.html')) {
   location.replace(location.pathname + '/' + location.search + location.hash);
@@ -596,7 +596,7 @@ def page(title, body, up, draft=False, map_page=False, current=False):
 <body>
 {banner}<header class="site-header">
 <a class="wordmark" href="/"><img src="/assets/profile_icon.png" alt="" aria-hidden="true">장효제</a>
-<nav class="nav" aria-label="주요 콘텐츠"><a href="/portfolio/">포트폴리오</a><a href="/travel/"{' aria-current="page"' if current else ''}>여행</a><a href="/chess/">체스</a><a href="/tool/">Tool</a></nav>
+<nav class="nav" aria-label="주요 콘텐츠"><a href="/portfolio/">포트폴리오</a><a href="/travel/"{' aria-current="page"' if current else ''}>여행</a><a href="/tool/">Tool</a></nav>
 </header>
 {body}
 <footer class="site-footer" id="contact">
@@ -1410,7 +1410,6 @@ def build_index(trips):
 </a>""")
     body = f"""<main class="travel">
 <header class="trip-head">
-<a class="back" href="../index.html">← 장효제</a>
 <h1>travel</h1>
 </header>
 <div class="trips">

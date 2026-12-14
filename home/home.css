@@ -13,21 +13,20 @@
   display: flex;
   flex-wrap: wrap;
   align-items: end;
-  gap: 20px 48px;
-  padding-bottom: 40px;
+  gap: var(--gap) 48px;
+  padding-bottom: 72px; /* /portfolio/ .hero와 같은 섹션 간격 */
 }
 .home-intro h1 {
   margin-top: 8px;
-  font: 400 clamp(32px, 6vw, 58px)/1.12 var(--title);
 }
 .home-intro div > p + p { margin-top: 8px; }
 
-.board-help { margin-bottom: 16px; color: var(--text-2); }
+.board-help { margin-bottom: var(--gap); }
 .board-layout {
   display: grid;
   grid-template-columns: minmax(0, 500px) minmax(190px, 1fr);
   align-items: start;
-  gap: 20px;
+  gap: var(--gap);
 }
 .board-frame {
   position: relative;
@@ -126,9 +125,6 @@
   padding-top: 12px;
   border-top: 1px solid var(--line);
 }
-.place-panel h3 {
-  font: 400 18px/1.35 var(--title);
-}
 .place-panel p { margin: 6px 0 12px; }
 .place-panel button {
   padding: 5px 10px;
@@ -141,7 +137,7 @@
 }
 .place-panel button[aria-disabled="true"] { background: var(--fill); cursor: default; }
 
-.destinations { margin-top: 36px; }
+.destinations { margin-top: 72px; }
 @media (max-width: 650px) {
   .board-layout { grid-template-columns: minmax(0, 1fr); }
 }
