@@ -22,7 +22,7 @@ export function createWorld(data) {
 const PLACES = [
   { title: '포트폴리오', url: '/portfolio/', description: '게임과 엔진, 그리고 만드는 도구들. 직접 만든 작업물을 모아 두었습니다.' },
   { title: '여행', url: '/travel/', description: '다녀온 곳에서 가져온 사진과 메모. 잠깐 다른 풍경으로 떠나 보세요.' },
-  { id: 'tool', title: 'Tool', url: '/tool/', description: '한글을 지원하는 RSVP 속독 리더' },
+  { id: 'tool', title: '도구', url: '/tool/', description: '여러 도구 모음집' },
 ];
 
 // mulberry32: 시드 하나로 재현 가능한 0 이상 1 미만의 수열.

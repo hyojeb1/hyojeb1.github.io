@@ -84,7 +84,7 @@ home/home.css     홈 전용 스타일
 Chrome 경로는 `HYOJE_TEST_URL`, `HYOJE_CHROME`으로 바꾼다. 스크린샷과 결과 JSON은
 `Playground/verification/`에 쓴다(배포·커밋 제외).
 
-## Tool (`/tool/`)
+## 도구 (`/tool/`)
 
 `tool/index.html`은 도구 카드 목록이고 홈의 목적지 카드 CSS(`home/home.css`)를 재사용한다.
 새 도구는 `tool/<이름>/` 폴더에 페이지를 두고 `tool/index.html`에 카드 하나를 더한다.

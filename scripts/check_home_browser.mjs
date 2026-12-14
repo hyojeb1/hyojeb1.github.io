@@ -247,18 +247,18 @@ try {
   await load(1280, 950);
   await click(square('d2'));
   assert.equal(await position(), 'b1');
-  assert.equal(await evaluate("document.getElementById('place-title').textContent"), 'Tool');
+  assert.equal(await evaluate("document.getElementById('place-title').textContent"), '도구');
   await click(square('b1'));
   assert.ok(await evaluate("document.querySelector('[data-square=d2]').classList.contains('is-legal')"));
   await click(square('d2'));
   await until(async () => await position() === 'd2');
-  assert.equal(await evaluate("document.getElementById('place-title').textContent"), 'Tool');
+  assert.equal(await evaluate("document.getElementById('place-title').textContent"), '도구');
   assert.equal(await evaluate("document.getElementById('page-open').getAttribute('href')"), '/tool/');
   assert.equal(await evaluate('location.pathname'), '/');
   report('clicking a legal destination moves the knight and opens its panel');
   await click('#page-open');
   await until(() => evaluate("location.pathname === '/tool/' && document.readyState === 'complete'"));
-  assert.equal(await evaluate("document.querySelector('.site-header nav a[aria-current=page]').textContent"), 'Tool');
+  assert.equal(await evaluate("document.querySelector('.site-header nav a[aria-current=page]').textContent"), '도구');
   const rsvpCard = '.destination-card[href="/tool/rsvp/"]';
   const [title, description] = await evaluate(`(() => {
     const card = document.querySelector(${JSON.stringify(rsvpCard)});

@@ -35,7 +35,7 @@ test('seeded placement: four distinct squares, knight off every place, all place
     const w = placeWorld(seed);
     assert.equal(new Set([w.start, ...w.destinations].map(key)).size, 4, 'seed ' + seed);
     assert.deepEqual(w.destinations.map(place => [place.title, place.url]),
-      [['포트폴리오', '/portfolio/'], ['여행', '/travel/'], ['Tool', '/tool/']]);
+      [['포트폴리오', '/portfolio/'], ['여행', '/travel/'], ['도구', '/tool/']]);
     for (const place of w.destinations) assert.ok(shortestPath(w, w.start, place).length > 1, 'seed ' + seed);
   }
   assert.deepEqual(placeWorld(12345), placeWorld(12345));
