@@ -21,8 +21,8 @@ travel/        여행 사진첩 (아래). 생성물이지만 커밋한다
 tool/          도구 목록 index.html과 도구별 폴더 (아래)
 tool/rsvp/     한글 RSVP 속독 리더. 단일 index.html, 의존성 없음
 wiki/          개인 위키 공개판. scripts/wiki의 publish.py 생성물
-scripts/       travel 빌드·배포 패키징·검사
-data/travel/   여행 원고와 공개 스냅샷 (배포되지 않는다)
+scripts/       travel·wiki 생성기, 검사, push 전 검사 훅 (hooks/)
+data/travel/   여행 원고와 공개 스냅샷
 ```
 
 ## 실행과 검증
@@ -32,7 +32,7 @@ data/travel/   여행 원고와 공개 스냅샷 (배포되지 않는다)
 ```
 python -m http.server 8765 --bind 127.0.0.1
 node --test scripts/test_home.mjs         홈 나이트 규칙·BFS·이동 상태
-python scripts/check_site.py              패키징 결과의 링크·리소스·공개 범위
+python scripts/check_site.py              링크·리소스(커밋된 파일만)·헤더 동일성
 python scripts/test_travel_route.py
 node scripts/test_route_playback.js
 node scripts/check_home_browser.mjs       홈 화면 검사 (로컬 Chrome, 아래)
@@ -40,10 +40,13 @@ node scripts/check_home_browser.mjs       홈 화면 검사 (로컬 Chrome, 아�
 
 ## 배포
 
-`main`에 push하면 `.github/workflows/pages.yml`이 여행 빌드와 위 검사를 실행하고
-`scripts/build-site.py`로 `_site/`를 만들어 Pages에 올린다. 공개되는 경로는
-`build-site.py`의 `PUBLIC_PATHS`뿐이다. **새 최상위 경로는 거기 추가한다.**
-`check_site.py`는 패키징 결과의 최상위가 이 목록과 정확히 같은지 확인한다.
+GitHub Pages가 `main` 브랜치의 커밋된 파일을 그대로 공개한다(설정: 브랜치에서 배포,
+`/` 루트). 빌드 서버(워크플로)는 없다. 생성물(여행, 위키)은 내 PC에서 만들어 커밋한다.
+저장소가 공개이고 저장소 전체가 사이트 주소로 열린다. 공개하지 않을 것은 커밋하지 않는다.
+`.nojekyll`은 Pages의 Jekyll 변환을 끈다(`_`로 시작하는 파일이 빠지지 않게).
+
+push 전 검사: `git config core.hooksPath scripts/hooks`를 한 번 실행하면 push 때마다
+`scripts/hooks/pre-push`가 위 검사를 돌리고 실패하면 push를 멈춘다.
 
 ---
 
@@ -79,7 +82,7 @@ home/home.css     홈 전용 스타일
 `?seed=<수>`로 배치를 고정할 수 있다. 브라우저 검사는 b1·e3·c6·d2를 내는 시드 `53865481`을 쓴다.
 
 `scripts/check_home_browser.mjs`는 설치된 Chrome을 임시 프로필·headless로 띄워 화면 조작
-시나리오 14개를 검사한다. CI에서는 돌지 않는다. 서버를 먼저 띄우고 실행하며, 주소와
+시나리오 14개를 검사한다. push 전 훅에는 들어 있지 않다. 서버를 먼저 띄우고 실행하며, 주소와
 Chrome 경로는 `HYOJE_TEST_URL`, `HYOJE_CHROME`으로 바꾼다. 스크린샷과 결과 JSON은
 `Playground/verification/`에 쓴다(배포·커밋 제외).
 
@@ -87,7 +90,6 @@ Chrome 경로는 `HYOJE_TEST_URL`, `HYOJE_CHROME`으로 바꾼다. 스크린샷�
 
 `tool/index.html`은 도구 카드 목록이고 홈의 목적지 카드 CSS(`home/home.css`)를 재사용한다.
 새 도구는 `tool/<이름>/` 폴더에 페이지를 두고 `tool/index.html`에 카드 하나를 더한다.
-`tool/`이 이미 공개 경로라 `PUBLIC_PATHS`는 고치지 않는다.
 
 ---
 
@@ -160,7 +162,7 @@ photo_count: 829
 
 도쿄 페이지의 특정 이벤트에 사진을 붙이려면 그 이벤트 본문에
 `![설명](./img/dayN/<원본 파일명에서 확장자를 뺀 이름>.webp)`를 적는다. 빌더가 해당 일차
-폴더의 선택된 원본을 WebP로 변환하고, CI에서는 저장소에 있는 WebP를 사용한다.
+폴더의 선택된 원본을 WebP로 변환하고, 원본이 없으면 저장소에 있는 WebP를 사용한다.
 해당 일차 폴더에 없으면 다른 일차 폴더에서 같은 파일명 원본을 찾는다. 중복된 원본은
 오류로 알리고, 사진이 붙을 일차·이벤트는 원고의 지정대로 유지한다.
 카톡 공유 시각이나 파일 생성 시점으로 일차를 다시 분류하지 않는다. 공유 사진도 같은
@@ -179,7 +181,7 @@ YouTube 링크를 `[영상 제목](https://www.youtube.com/watch?v=...)`처럼 �
 적으면 썸네일·제목이 있는 링크 카드로 표시한다. 본문 문장 안의 링크는 그대로 둔다.
 썸네일은 `python scripts/build-travel.py --refresh-previews --public-assets`로 받아
 `travel/<slug>/previews/youtube/`의 WebP로 저장한다. 저장한 썸네일도 함께 커밋한다.
-일반 빌드와 CI는 외부 요청 없이 이 파일을 사용하므로 로컬에서도 같은 미리보기가 나온다.
+일반 빌드는 외부 요청 없이 이 파일을 사용하므로 로컬에서도 같은 미리보기가 나온다.
 썸네일이 없는 영상은 제목과 영상 링크를 유지한다. 유튜브 플레이어는 삽입하지 않는다.
 미리보기는 한 줄 2개이며, 영상이 하나여도 화면 절반 너비로 표시한다.
 `![설명](./previews/이름.webp)`는 참고 이미지를 본문 소제목 아래에 표시한다.
@@ -190,7 +192,7 @@ YouTube 링크를 `[영상 제목](https://www.youtube.com/watch?v=...)`처럼 �
 방향을 바로잡은 사진 크기(`size`), 사람이 지정한 원의 중심(`center`)·반지름(`radius`),
 가릴지 여부(`cover`)를 기록한다. 얼굴의 신원을 자동 판별하지 않는다. 본인 얼굴 공개
 여부는 사진마다 사람이 선택한다. 연노랑 원형 스마일 스티커를 원본 수정 없이 WebP와
-썸네일에 함께 적용한다. 설정이 있는 사진은 로컬 빌드마다 재생성하고, CI에서는 이미
+썸네일에 함께 적용한다. 설정이 있는 사진은 원본이 있으면 빌드마다 재생성하고, 없으면 이미
 처리한 공개 WebP를 쓴다. 전부 공개로 바꾸더라도 설정을 지우지 않고 `cover: false`로
 바꿔야 기존 스티커가 새 결과물에서 제거된다.
 지도형 여행 페이지에서는 `### 시각 미상 제목`도 쓸 수 있다. 이 이벤트는 원고에 적힌
@@ -204,9 +206,7 @@ npm run build-travel                       (= python scripts/build-travel.py)
 지명은 한글 이름이 제공되면 한글로, 없으면 원래 이름으로 표시한다. 방문 장소와 메모는 공개 전 사람이 확인한다.
 필요: Python 3 + Pillow.
 
-`main`에 push하면 Pages workflow가 Python/Pillow를 준비하고 `build-travel.py`와
-회귀 검사를 실행한 뒤 생성된 여행 HTML을 Pages artifact로 바로 배포한다. CI는 생성물을
-별도 커밋하지 않으므로 여러 push가 겹쳐도 빌드 커밋 충돌이 나지 않는다.
+생성된 여행 HTML·WebP는 내 PC에서 만들어 커밋한다. 커밋된 파일이 그대로 배포된다.
 
 스크립트가 하는 일: EXIF 방향 적용 → EXIF·XMP 전부 제거(GPS 포함, 출력에서 다시
 검사하고 남아 있으면 멈춘다) → 긴 변 1200px 썸네일과 2400px 확대본 WebP. ICC 색

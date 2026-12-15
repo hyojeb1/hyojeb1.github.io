@@ -1,6 +1,6 @@
 # 혼합형 위키
 
-이 폴더는 블로그 저장소에 커밋하지만 배포하지 않는다(`scripts/`는 `PUBLIC_PATHS` 밖). node_modules, Mistune wheel, release, preview는 `.gitignore`로 뺀다. 원본 위키의 파일을 수정하지 않는다.
+이 폴더는 블로그 저장소에 커밋한다. 저장소가 그대로 공개되므로 비밀을 넣지 않는다. node_modules, Mistune wheel, release, preview는 `.gitignore`로 뺀다. 원본 위키의 파일을 수정하지 않는다.
 
 ## 열기
 

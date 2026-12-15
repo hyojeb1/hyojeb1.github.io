@@ -12,11 +12,11 @@
 
 ## 배포에서 조용히 빠지는 함정
 
-배포되는 경로는 `scripts/build-site.py`의 `PUBLIC_PATHS`가 정한다. 저장소 루트를
-통째로 올리지 않는 이유는 `data/`, `scripts/`, `Playground/`를 공개하지 않기
-위해서다. **새 최상위 경로를 만들면 `PUBLIC_PATHS`에 넣어야 한다.** 넣지 않으면
-로컬에서는 보이고 배포에서는 사라진다. 반대로 공개 폴더(`works/` 등)에 넣은 파일은
-링크가 없어도 전부 공개된다. 초안은 거기 두지 않는다.
+Pages는 `main`의 커밋된 파일을 그대로 공개한다. 빌드 서버는 없다. **커밋한 파일은
+링크가 없어도 전부 사이트 주소로 공개된다.** 초안·비공개 자료는 커밋하지 않는다
+(`Playground/`는 git 무시). 반대로 커밋하지 않은 파일은 로컬에서만 보이고 배포에서는
+없다. `check_site.py`가 커밋되지 않은 링크 대상을 잡는다. push 전 검사는
+`scripts/hooks/pre-push`.
 
 ## Travel
 
@@ -24,7 +24,7 @@
 
 - `travel/` 아래 HTML·WebP는 `scripts/build-travel.py`의 생성물이다. 손으로 고치지 않는다.
   손으로 쓰는 건 `travel.css`, `lightbox.js`, `route.js`, 원고 `data/travel/*.md`뿐이다.
-  `main` push 시 Pages workflow가 빌더와 회귀 검사를 실행하고 생성 HTML을 Pages artifact로 배포한다.
+  생성물은 로컬에서 만들어 커밋하고, 커밋된 파일이 그대로 배포된다.
 - 선택한 일차 영상·포스터 `travel/<slug>/dayN.mp4`, `covers/dayN.jpg`는 저장소에서 직접 관리한다.
   빌드 스크립트는 이 파일들을 보존하고, 실제 파일이 있는 일차에만 영상을 표시한다.
 - 일반 사진은 `travel/<slug>/img/dayN/`, 표지·대표 이미지는 `covers/`에 둔다.
@@ -33,7 +33,7 @@
   잠들기 전의 사진은 전날 일차에 두며, 사람이 지정한 원고 배치를 따른다.
 - Google Takeout 원본 `타임라인.json`과 원본 사진은 로컬에만 둔다. 공개 저장소에는
   필터링된 `data/travel/<slug>-route.json`과 선택 사진 매니페스트
-  `data/travel/<slug>-media.json`만 둔다. CI는 이 공개 스냅샷만으로 HTML을 재생성한다.
+  `data/travel/<slug>-media.json`만 둔다. 이 공개 스냅샷만으로 HTML을 재생성할 수 있다.
   로컬 빌드에서 원본 타임라인이 있으면 공개 경로 스냅샷을 갱신한다.
 - 도쿄 페이지의 지도는 `semanticSegments.timelinePath`에서 추린 경로만 사용한다.
   위치로 추론한 이벤트 제목은 `지도 추정` 초안으로 표시하고, 사진 EXIF 시각·GPS로 동선을 단정하지 않는다.
