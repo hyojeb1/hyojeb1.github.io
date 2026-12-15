@@ -53,6 +53,24 @@ with TemporaryDirectory() as temp:
     out = b''.join(build(read_docs(root,version,{doc.stem:[hidden]})).values()).decode()
     assert 'OMIT_TOKEN' not in out and '남는 문장' in out
     rejected(lambda:read_docs(root,version,{doc.stem:['> 없는 줄']}))
+    # callout, 그림 끼워 넣기, Mermaid. 공개판에는 참조한 그림과 그 폴더의 출처만 들어간다.
+    icons = root/'원본'/'첨부'/'아이콘'
+    icons.mkdir(parents=True)
+    for name in ('쓴.svg','안 쓴.svg'):
+        (icons/name).write_text('<svg xmlns="http://www.w3.org/2000/svg"/>',encoding='utf8')
+    (icons/'출처.md').write_text('# 출처\n\nCREDIT_TOKEN https://example.org',encoding='utf8')
+    body = ('> [!summary] 요약 제목\n> ![[쓴.svg|20]] 본문\n>\n> ```mermaid\n> flowchart LR\n>   A["가"] --> B["나"]\n> ```\n\n'
+            '> [!note]\n> 제목 없음\n\n> [!tip]- 접힘\n> 숨김\n\n> 그냥 인용\n\n|a|b|\n|---|---|\n|[[용어집#이름|이름]]|c|\n')
+    files = build(read_docs(root,approve(body)))
+    out = files[f'w/{doc.stem}/index.html'].decode()
+    assert '<p class="callout-title">요약 제목</p>' in out and '<p class="callout-title">Note</p>' in out
+    assert '<details class="callout"><summary>접힘</summary>' in out and '<blockquote>' in out and '[!' not in out
+    assert '<img class="icon" src="../../a/%EC%93%B4.svg" alt="쓴" width="20">' in out
+    assert re.search(r'<figure class="mermaid"><svg [^>]*role="img"[^>]*aria-label="다이어그램: 가, 나"',out)
+    assert out.count('<td>') == 2 and '>이름</a></td>' in out
+    assert 'a/쓴.svg' in files and 'a/안 쓴.svg' not in files and 'CREDIT_TOKEN' in files['a/index.html'].decode()
+    rejected(lambda:build(read_docs(root,approve('![[없는.svg]]'))))
+    approve(hidden+'\n\n남는 문장\n')
     site = Path(__file__).resolve().parents[2]
     head,foot = site_chrome(site)
     page = build(read_docs(root,version),site=(head,foot))['index.html'].decode()

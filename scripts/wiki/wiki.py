@@ -1,11 +1,12 @@
 """Read-only wiki renderer. Only approved snapshots can be exported."""
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from hashlib import sha256
 from html import escape as e, unescape
 import json
 from pathlib import Path
 import re
+import subprocess
 import sys
 from urllib.parse import quote
 
@@ -21,6 +22,7 @@ class Doc:
     kind: str
     body: str
     date: str = ''
+    files: dict = field(default_factory=dict)  # 끼워 넣은 그림 이름 → 원본 경로
 
 def read_docs(root, approvals=None, omit=None):
     source = root / '위키'
@@ -72,6 +74,18 @@ def read_docs(root, approvals=None, omit=None):
         docs[title] = Doc(title,meta.get('도메인','공통'),meta.get('종류','관리'),body,str(meta.get('수집일','')))
     if not docs or approvals is not None and docs.keys() != approvals.keys():
         raise ValueError('공개 목록 또는 문서 누락')
+    attach = (root/'원본'/'첨부').resolve()
+    found = {}
+    for d in docs.values():
+        for name in re.findall(r'!\[\[([^\]|\n]+)',d.body):
+            if not found:
+                for p in attach.rglob('*'):
+                    if p.is_file() and p.resolve().is_relative_to(attach):
+                        found.setdefault(p.name,[]).append(p)
+            if len(found.get(name,[])) > 1:
+                raise ValueError(f'첨부 이름 중복: {name}')
+            if name in found:
+                d.files[name] = found[name][0]
     return docs
 
 def glossary(body):
@@ -91,13 +105,46 @@ def wiki_links(md):
         state.append_token(dict(type='wiki',raw=match[0][2:-2]))
         return match.end()
     md.inline.register('wiki',r'\[\[[^\]\n]+\]\]',parse,before='link')
+    def embed(inline, match, state):
+        state.append_token(dict(type='embed',raw=match[0][3:-2]))
+        return match.end()
+    md.inline.register('embed',r'!\[\[[^\]\n]+\]\]',embed,before='wiki')
 
 class Render(mistune.HTMLRenderer):
     def __init__(self, title, docs, backlinks, strict):
         super().__init__(escape=True)
         self.title, self.docs, self.backlinks, self.strict = title, docs, backlinks, strict
         self.toc, self.fragments = [], []
-        self.ids = set()
+        self.ids, self.embeds, self.mermaid = set(), set(), {}
+
+    def block_code(self,code,info=None):
+        if (info or '').strip() != 'mermaid':
+            return super().block_code(code,info)
+        key = 'mermaid-'+sha256(code.encode()).hexdigest()[:12]
+        self.mermaid[key] = code
+        return f'<figure class="mermaid">\0{key}\0</figure>\n'
+
+    def block_quote(self,text):
+        # 옵시디언 callout: > [!type]± 제목. 접기 표시가 있으면 details로 열거나 닫는다.
+        m = re.match(r'<p>\[!([\w-]+)\]([+-]?)[ \t]*(.*?)(\n|</p>\n?)',text,re.S)
+        if not m:
+            return super().block_quote(text)
+        kind,fold,title,end = m.groups()
+        body = ('<p>' if end=='\n' else '')+text[m.end():]
+        title = title or e(kind.capitalize())
+        if fold:
+            return f'<details class="callout"{" open" if fold=="+" else ""}><summary>{title}</summary>{body}</details>\n'
+        return f'<div class="callout" role="note"><p class="callout-title">{title}</p>{body}</div>\n'
+
+    def embed(self,raw):
+        name,_,width = raw.replace(r'\|','|').partition('|')
+        if name not in self.docs[self.title].files:
+            if self.strict:
+                raise ValueError(f'첨부 확인 필요: {name}')
+            return e(name)
+        self.embeds.add(name)
+        size = f' width="{width}"' if width.isdecimal() else ''
+        return f'<img class="icon" src="../../a/{quote(name)}" alt="{e(Path(name).stem)}"{size}>'
 
     def heading(self,text,level,**kw):
         label = plain(text)
@@ -148,8 +195,22 @@ def site_chrome(root):
         raise ValueError('블로그 헤더에 위키 메뉴 확인 필요')
     return head.replace('<a href="/wiki/">','<a href="/wiki/" aria-current="page">'), found[1][0]
 
-def page(title, main, private, article=False, site=None):
-    prefix = '../../' if article else './'
+def mermaid_svgs(sources):
+    """Mermaid 소스를 생성 시점에 로컬 Chrome으로 SVG로 만든다. 같은 소스는 cache/에서 다시 쓴다."""
+    salt = (HERE/'mermaid.cjs').read_bytes()
+    path = {key:HERE/'cache'/(sha256(salt+src.encode()).hexdigest()+'.svg') for key,src in sources.items()}
+    todo = [[key,src] for key,src in sources.items() if not path[key].exists()]
+    if todo:
+        font = HERE.parents[1]/'assets'/'onemobile-regular.woff2'
+        out = subprocess.run(['node','mermaid.cjs',str(font)],cwd=HERE,input=json.dumps(todo),
+                             capture_output=True,text=True,encoding='utf8',check=True).stdout
+        (HERE/'cache').mkdir(exist_ok=True)
+        for (key,_),svg in zip(todo,json.loads(out)):
+            path[key].write_text(svg,'utf8')
+    return {key:p.read_text('utf8') for key,p in path.items()}
+
+def page(title, main, private, depth=0, site=None):
+    prefix = '../'*depth or './'
     head, foot = site or ('','')
     blog = f'<link rel="stylesheet" href="{prefix}../style.css">' if site else ''
     icon = prefix+'../assets/profile_icon.png' if site else 'data:,'
@@ -171,12 +232,25 @@ def build(docs, private=False, site=None):
     groups, backlinks = defaultdict(list),defaultdict(set)
     rendered, index = {}, []
     for title,d in sorted(docs.items()):
-        if not private and re.search(r'(?i)[a-z]:[\\/](?!/)|\b(?:\d{1,3}\.){3}\d{1,3}\b|원본/|[\w.-]+@[\w.-]+\.\w+|!\[',title+'\n'+d.body+'\n'+d.domain+'\n'+d.date):
+        if not private and re.search(r'(?i)[a-z]:[\\/](?!/)|\b(?:\d{1,3}\.){3}\d{1,3}\b|원본/|[\w.-]+@[\w.-]+\.\w+|!\[(?!\[)',title+'\n'+d.body+'\n'+d.domain+'\n'+d.date):
             raise ValueError('공개 전 본문 점검 필요')
         groups[d.domain].append(title)
         r = Render(title,docs,backlinks,not private)
-        html = mistune.create_markdown(renderer=r,plugins=[wiki_links,'table','url','strikethrough'])(d.body)
+        # 표 줄의 위키링크 안 |는 칸 구분이 아니다(옵시디언처럼 \|로 읽는다).
+        body = re.sub(r'^\|.*',lambda l:re.sub(r'\[\[[^\]\n]*\]\]',lambda m:re.sub(r'(?<!\\)\|',r'\\|',m[0]),l[0]),d.body,flags=re.M)
+        html = mistune.create_markdown(renderer=r,plugins=[wiki_links,'table','url','strikethrough'])(body)
         rendered[title] = (r,html)
+    svgs = mermaid_svgs({k:v for r,_ in rendered.values() for k,v in r.mermaid.items()})
+    credits = {}
+    for title,(r,html) in rendered.items():
+        d = docs[title]
+        html = re.sub('\0(.+?)\0',lambda m:svgs[m[1]],html)
+        rendered[title] = (r,html)
+        for name in r.embeds:
+            files['a/'+name] = d.files[name].read_bytes()
+            credit = d.files[name].parent/'출처.md'
+            if credit.is_file():
+                credits[credit] = credit.read_text('utf-8-sig')
         index.append([title,url(title),plain(html),d.domain])
         if title == '용어집':
             for term,body in glossary(d.body).items():
@@ -191,11 +265,13 @@ def build(docs, private=False, site=None):
         toc = ''.join(f'<a class="l{level}" href="#{quote(key,safe="")}">{e(label)}</a>' for level,key,label in r.toc)
         refs = ''.join(f'<li><a href="../../{url(t)}">{e(t)}</a></li>' for t in sorted(backlinks[title]))
         date = f' · 수집일 {e(d.date)}' if d.date else ''
+        if r.embeds and credits:
+            html += '<p class="meta"><a href="../../a/">그림 출처</a></p>'
         aside = f'<aside><details open><summary>목차</summary>{toc}</details></aside>' if toc else ''
         related = f'<section><h2>이 문서를 링크한 문서 ({len(backlinks[title])})</h2><ul>{refs}</ul></section>' if refs else ''
         main = f'''<div class="layout"><article><div class="meta"><a href="../../#d-{quote(d.domain)}">{e(d.domain)}</a> · {e(d.kind)}{date}</div>
 <h1>{e(title)}</h1>{html}{related}</article>{aside}</div>'''
-        files[f'w/{title}/index.html'] = page(title,main,private,True,site).encode()
+        files[f'w/{title}/index.html'] = page(title,main,private,2,site).encode()
     menu = sections = ''
     for domain,titles in sorted(groups.items()):
         menu += f'<a href="#d-{quote(domain)}">{e(domain)} <small>{len(titles)}</small></a>'
@@ -204,4 +280,8 @@ def build(docs, private=False, site=None):
         sections += f'<section id="d-{e(domain)}"><h2>{e(domain)} <small>{len(titles)}</small></h2><ul class="list">{items}</ul></section>'
     home = f'<div class="meta">문서 {len(docs)}개 · 도메인 {len(groups)}개</div><h1>전체 문서</h1><nav class="domains">{menu}</nav>{sections}'
     files['index.html'] = page('전체 문서',home,private,site=site).encode()
+    if credits:
+        md = mistune.create_markdown(escape=True,plugins=['table','url'])
+        body = ''.join(md(re.sub(r'\A\s*# [^\n]*\n','',t)) for _,t in sorted(credits.items()))
+        files['a/index.html'] = page('그림 출처','<h1>그림 출처</h1>'+body,private,1,site).encode()
     return files

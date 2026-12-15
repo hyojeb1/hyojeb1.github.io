@@ -28,7 +28,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Content-Length',str(len(body)))
         self.send_header('Cache-Control','no-store')
         self.send_header('X-Content-Type-Options','nosniff')
-        self.send_header('Content-Security-Policy',"default-src 'self'; img-src data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
+        self.send_header('Content-Security-Policy',"default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
         if cookie is not None:
             self.send_header('Set-Cookie','wiki='+cookie+'; HttpOnly; SameSite=Strict; Path=/')
             self.send_header('Location','/')
@@ -70,7 +70,7 @@ class Handler(BaseHTTPRequestHandler):
             key += 'index.html'
         if key not in self.server.files:
             return self.send(404)
-        mime = {'.css':'text/css','.js':'text/javascript','.json':'application/json'}
+        mime = {'.css':'text/css','.js':'text/javascript','.json':'application/json','.svg':'image/svg+xml','.png':'image/png'}
         self.send(200,self.server.files[key],mime.get(Path(key).suffix,'text/html'))
 
 def server(files):

@@ -60,3 +60,7 @@ article,aside{width:100%}
 aside{position:static;order:-1;max-height:180px}
 main{padding-top:24px}
 }
+.callout{margin:16px 0;padding:12px 16px;border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:5px}
+.callout-title,.callout>summary{font-weight:bold;margin:0 0 8px}
+.mermaid{margin:16px 0;text-align:center;overflow-x:auto}
+.icon{vertical-align:-.2em;height:auto}
