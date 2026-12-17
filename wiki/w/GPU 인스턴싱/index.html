@@ -19,7 +19,7 @@
 </ul>
 </div>
 <h2 id="1. 개요">1. 개요</h2>
-<p>GPU 인스턴싱은 같은 메시와 머티리얼을 쓰는 게임 오브젝트 여럿을 드로 콜 하나로 그리는 Unity의 드로 콜 최적화다<sup class="footnote-ref" id="fnref-1"><a href="#fn-1">1</a></sup>. 나무, 덤불처럼 여러 번 나오는 것을 그릴 때 빨라질 수 있다<sup class="footnote-ref" id="fnref-1"><a href="#fn-1">1</a></sup><sup class="footnote-ref" id="fnref-2"><a href="#fn-2">2</a></sup>.</p>
+<p>GPU 인스턴싱은 같은 메시와 머티리얼을 쓰는 게임 오브젝트 여럿을 드로 콜 하나로 그리는 Unity의 드로 콜 최적화다<sup class="footnote-ref" id="fnref-1"><a href="#fn-1">1</a></sup>. 나무, 덤불처럼 반복되는 것을 그릴 때 빨라질 수 있다<sup class="footnote-ref" id="fnref-1"><a href="#fn-1">1</a></sup><sup class="footnote-ref" id="fnref-2"><a href="#fn-2">2</a></sup>.</p>
 <h2 id="2. 상세">2. 상세</h2>
 <h3 id="2.1 이득과 비용">2.1 이득과 비용</h3>
 <ul>
@@ -67,12 +67,11 @@
 </tbody>
 </table>
 <h3 id="2.4 URP 권장">2.4 URP 권장</h3>
-<p>매뉴얼은 URP에서 SRP Batcher와 GPU Resident Drawer(GPU 하드웨어 인스턴싱)를 켜고, 머티리얼의 'GPU Instancing' 체크는 셰이더 변형이 늘지 않게 끄라고 권한다<sup class="footnote-ref" id="fnref-5"><a href="#fn-5">5</a></sup>. 모두 켜면 호환 셰이더의 동적 메시는 SRP Batcher로, 나머지 호환 메시는 GPU 인스턴싱으로 그린다<sup class="footnote-ref" id="fnref-6"><a href="#fn-6">6</a></sup>. 드로 콜 수는 'Frame Debugger' 등으로 잰다<sup class="footnote-ref" id="fnref-7"><a href="#fn-7">7</a></sup>.</p>
+<p>매뉴얼은 URP에서 SRP Batcher와 GPU Resident Drawer(GPU 하드웨어 인스턴싱)를 켜고, 머티리얼의 'GPU Instancing'은 셰이더 변형이 늘지 않게 끄길 권한다<sup class="footnote-ref" id="fnref-5"><a href="#fn-5">5</a></sup>. 모두 켜면 호환 셰이더의 동적 메시는 SRP Batcher로, 나머지 호환 메시는 GPU 인스턴싱으로 그린다<sup class="footnote-ref" id="fnref-6"><a href="#fn-6">6</a></sup>. 드로 콜 수는 'Frame Debugger' 등으로 잰다<sup class="footnote-ref" id="fnref-7"><a href="#fn-7">7</a></sup>.</p>
 <h2 id="3. 내 프로젝트에서">3. 내 프로젝트에서</h2>
 <ul>
-<li>Only_Won의 RailPass 씬에 지형 150개와 선로 30개를 배치했다. 메시는 82종 276개다<sup class="footnote-ref" id="fnref-8"><a href="#fn-8">8</a></sup>.</li>
-<li>머티리얼은 URP Lit인 공유 머티리얼 <code>Enamel.mat</code> 하나다<sup class="footnote-ref" id="fnref-8"><a href="#fn-8">8</a></sup>.</li>
-<li>GPU 인스턴싱은 아직 넣지 않았다. t44는 SRP Batcher를 둔 채 'Frame Debugger'로 먼저 재자고 했다<sup class="footnote-ref" id="fnref-8"><a href="#fn-8">8</a></sup>. 2.4의 권장과 맞는다<sup class="footnote-ref" id="fnref-5"><a href="#fn-5">5</a></sup>.</li>
+<li>Only_Won의 RailPass 씬: 지형 150개, 선로 30개, 메시 82종 276개, 머티리얼은 공유 URP Lit <code>Enamel.mat</code> 하나<sup class="footnote-ref" id="fnref-8"><a href="#fn-8">8</a></sup>.</li>
+<li>GPU 인스턴싱은 아직 없다. t44는 SRP Batcher를 둔 채 'Frame Debugger'로 먼저 재자고 했다<sup class="footnote-ref" id="fnref-8"><a href="#fn-8">8</a></sup>.</li>
 </ul>
 <table>
 <thead>
@@ -86,7 +85,7 @@
 <tr>
   <td>SRP Batcher 유지</td>
   <td>지금 그대로</td>
-  <td>새 작업 없음</td>
+  <td>-</td>
 </tr>
 <tr>
   <td>지형·선로에 GPU 인스턴싱</td>
@@ -113,7 +112,7 @@
 <ol start="2">
 <li>'Skinned Mesh Renderer'에 GPU 인스턴싱을 쓸 수 있나?</li>
 </ol>
-<details class="callout"><summary>답</summary><p>없다. 'Mesh Renderer'와 스크립트로 그리는 메시만 된다.</p>
+<details class="callout"><summary>답</summary><p>없다. 'Mesh Renderer'와 스크립트 메시만 된다.</p>
 </details>
 <h2 id="각주">각주</h2>
 <section class="footnotes">
