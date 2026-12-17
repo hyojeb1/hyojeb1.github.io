@@ -1,0 +1,91 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="same-origin"><link rel="icon" href="../../../assets/profile_icon.png">
+<title>지시문 쓰는 법 · 위키</title><link rel="stylesheet" href="../../../style.css"><link rel="stylesheet" href="../../wiki.css">
+<script defer src="../../search.js"></script></head><body data-root="../../">
+<a class="skip" href="#main">본문으로</a><header class="site-header">
+      <a class="wordmark" href="/"><img src="/assets/profile_icon.png" alt="" aria-hidden="true" />장효제</a>
+      <nav class="nav" aria-label="주요 콘텐츠"><a href="/portfolio/">포트폴리오</a><a href="/travel/">여행</a><a href="/tool/">도구</a><a href="/wiki/" aria-current="page">위키</a></nav>
+    </header>
+<header class="bar"><nav><a class="brand" href="../../"><b>W</b>위키</a><span class="mode">공개</span>
+<div class="search"><input type="search" aria-label="위키 검색" placeholder="문서, 용어, 본문 검색" autocomplete="off">
+<div hidden id="results" aria-live="polite"></div></div></nav></header>
+<main id="main"><div class="layout"><article><div class="meta"><a href="../../#d-LLM">LLM</a> · 개념 · 수집일 2026-12-14</div>
+<h1>지시문 쓰는 법</h1><p>오케스트레이터나 다른 에이전트에게 일을 맡길 때의 지시문. 2026-12-14에 사용자의 지시문을 세 번 다듬으며(포트폴리오 사이트의 t2w에게 두 번, herdr <code>mission-control</code> mod의 t1v에게 한 번) 되풀이된 원칙을 모았다.</p>
+<h2 id="원칙">원칙</h2>
+<ol>
+<li><strong>무엇을, 어디서, 어떤 동작을</strong> 나눠 말한다. 보이는 것(이름표, 메뉴), 주소(URL), 동작(링크 이동, 리다이렉트)이 한 단어에 섞이면 갈린다.</li>
+<li>이름은 화면이나 파일에 있는 그대로 쓴다. &quot;메인&quot;, &quot;새로 만든 mod&quot; 대신 <code>/</code>, <code>mission-control</code>.</li>
+<li><strong>범위</strong>를 밝힌다. &quot;모든 페이지&quot;인지 &quot;홈만&quot;인지, 통일이면 기준이 되는 쪽.</li>
+<li><strong>하지 말 것</strong>을 적는다. <a href="../../w/herdr-core%20%EC%84%A4%EB%AA%85%EC%84%9C%20%28hc%20--skill%29/">herdr-core 설명서 (hc --skill)</a>도 에이전트에게 정확한 범위를 주고, 따로 시키지 않으면 자식 에이전트를 띄우지 못하게 하라고 한다.</li>
+<li><strong>완료 기준</strong>을 적는다. 무엇이 보이면 끝인지.</li>
+<li>확실하지 않으면 <strong>먼저 조사해서 보고하고, 승인받은 뒤 만들게</strong> 한다. 특히 데이터를 어디서 얻을지 모를 때(없는 값을 화면 글자에서 짐작해 지어내지 않게).</li>
+</ol>
+<h2 id="틀">틀</h2>
+<pre><code>무엇을:     (보이는 것의 이름)
+어디서:     (페이지 주소나 파일, mod 이름)
+현재:       (지금 어떤지, 화면 문구를 그대로)
+원하는 것:  (바뀐 뒤 모습)
+하지 말 것: (건드리지 않을 것)
+완료 기준:  (무엇이 보이면 끝인지)
+</code></pre>
+<h2 id="사용자가 모호하게 썼던 말">사용자가 모호하게 썼던 말</h2>
+<table>
+<thead>
+<tr>
+  <th>사용자가 쓴 말</th>
+  <th>갈린 해석</th>
+  <th>맞는 말</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>'리다이렉트' (홈 카드 이름표가 틀림)</td>
+  <td>자동 주소 전환 / 링크 문구</td>
+  <td>링크 문구. <a href="../../w/MDN%20-%20Redirections%20in%20HTTP/">MDN - Redirections in HTTP</a></td>
+</tr>
+<tr>
+  <td>'체스 URL을 없애줘', '각 URL의 간격'</td>
+  <td>주소 / 화면</td>
+  <td>페이지. <a href="../../w/URL%EA%B3%BC%20%ED%8E%98%EC%9D%B4%EC%A7%80/">URL과 페이지</a></td>
+</tr>
+<tr>
+  <td>'간격'</td>
+  <td>바깥·안쪽 여백, 줄 간격, 자간, 본문 폭</td>
+  <td>여백 등 중 하나를 고른다. <a href="../../w/MDN%20-%20Introduction%20to%20the%20CSS%20box%20model/">MDN - Introduction to the CSS box model</a></td>
+</tr>
+<tr>
+  <td>'md 문법처럼 #'</td>
+  <td>마크다운 표기를 적기 / 단계를 맞추기</td>
+  <td>제목 단계. <a href="../../w/MDN%20-%20Heading%20elements/">MDN - Heading elements</a></td>
+</tr>
+<tr>
+  <td>'헤더, 푸터 모두 통일'</td>
+  <td>메뉴까지 / 로고와 홈 링크만</td>
+  <td>범위를 밝힌다. <a href="../../w/MDN%20-%20header%20element/">MDN - header element</a></td>
+</tr>
+<tr>
+  <td>'새로 만든 mod'</td>
+  <td>설치된 mod 25개 중 어느 것</td>
+  <td>mod 이름(<code>mission-control</code>)</td>
+</tr>
+<tr>
+  <td>'남은 사용량', '다 태운다'</td>
+  <td>5시간 / 주간, 구독 / API</td>
+  <td>사용 한도의 종류를 밝힌다</td>
+</tr>
+<tr>
+  <td>'js가 빌드되지 않아서'</td>
+  <td>—</td>
+  <td>웹 JS에는 빌드가 없다. <a href="../../w/%EC%9B%B9%EC%82%AC%EC%9D%B4%ED%8A%B8%EC%9D%98%20%EC%8B%A4%ED%96%89%20%EB%B0%A9%EC%8B%9D/">웹사이트의 실행 방식</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="관련">관련</h2>
+<ul>
+<li>진술 - 휴대폰 연결 작업: 명령을 먼저 실행하고 뜻은 나중에 물었던 작업 방식.</li>
+<li><a href="../../w/Vampy%20%ED%9A%8C%EA%B3%A0/">Vampy 회고</a>: 에이전트 활용에는 도메인 지식이 필요하다.</li>
+</ul>
+<section><h2>이 문서를 링크한 문서 (2)</h2><ul><li><a href="../../w/URL%EA%B3%BC%20%ED%8E%98%EC%9D%B4%EC%A7%80/">URL과 페이지</a></li><li><a href="../../w/%EC%A7%84%EC%88%A0%20-%20mission-control%20mod%20%EC%82%AC%EC%9A%A9%20%EC%86%8C%EA%B0%90/">진술 - mission-control mod 사용 소감</a></li></ul></section></article><aside><details open><summary>목차</summary><a class="l2" href="#%EC%9B%90%EC%B9%99">원칙</a><a class="l2" href="#%ED%8B%80">틀</a><a class="l2" href="#%EC%82%AC%EC%9A%A9%EC%9E%90%EA%B0%80%20%EB%AA%A8%ED%98%B8%ED%95%98%EA%B2%8C%20%EC%8D%BC%EB%8D%98%20%EB%A7%90">사용자가 모호하게 썼던 말</a><a class="l2" href="#%EA%B4%80%EB%A0%A8">관련</a></details></aside></div></main><footer class="foot"><a href="../../">전체 문서</a><a href="#">맨 위로</a></footer><footer class="site-footer" id="contact">
+      <p class="links"><a href="mailto:gywpjang@naver.com">gywpjang@naver.com</a><a href="https://github.com/hyojeb1" rel="noreferrer noopener">GitHub</a></p>
+    </footer></body></html>

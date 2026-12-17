@@ -1,4 +1,4 @@
-"""Read-only wiki renderer. The public export holds only documents marked `공개: 예`."""
+"""Read-only wiki renderer. The public export holds every document except those marked `공개: 아니오`."""
 from collections import defaultdict
 from dataclasses import dataclass, field
 from hashlib import sha256
@@ -25,10 +25,14 @@ class Doc:
     files: dict = field(default_factory=dict)  # 끼워 넣은 그림 이름 → 원본 경로
 
 def read_docs(root, public=False, omit=None):
-    """public이면 프론트매터에 `공개: 예`가 있는 문서만 읽는다."""
+    """public이면 `공개: 아니오` 문서와 관리 문서를 뺀다. 공개 문서에 금지어가 있으면 멈춘다."""
     source = root / '위키'
     if source.is_symlink() or source.is_junction() or not source.is_dir():
         raise ValueError('위키 폴더를 확인하세요.')
+    banned = []
+    words = root / '도구' / '공개 금지어.txt'
+    if public and words.is_file():
+        banned = [w.strip() for w in words.read_text('utf-8-sig').splitlines() if w.strip() and not w.startswith('#')]
     docs = {}
     for path in source.glob('*.md'):
         title = path.stem
@@ -40,12 +44,17 @@ def read_docs(root, public=False, omit=None):
             meta_text, body = body[4:].split('\n---\n', 1)
             meta = yaml.safe_load(meta_text) or {}
         if public:
-            if meta.get('공개') not in ('예', True):
+            if title in ('기록','목록','용어집','AGENTS','CLAUDE'):
+                if meta.get('공개') in ('예', True):
+                    raise ValueError('공개 제외 문서')
                 continue
-            if title in ('기록','목록','용어집','AGENTS','CLAUDE') or title.startswith('진술'):
-                raise ValueError('공개 제외 문서')
-            if meta.get('종류') not in ('자료','개념') or not meta.get('도메인'):
-                raise ValueError('분류 누락')
+            if meta.get('공개') in ('아니오', False):
+                continue
+            if meta.get('종류') not in ('자료','개념','구분') or not meta.get('도메인'):
+                raise ValueError(f'분류 누락: {title}')
+            hit = [w for w in banned if w in title or w in body]
+            if hit:
+                raise ValueError(f'공개 금지어: {title}')
         for line in (omit or {}).get(title,[]):
             # 지정한 줄이 정확히 한 번 있어야 뺀다.
             if body.count(line+'\n') != 1:
@@ -213,8 +222,8 @@ def build(docs, private=False, site=None):
     groups, backlinks = defaultdict(list),defaultdict(set)
     rendered, index = {}, []
     for title,d in sorted(docs.items()):
-        if not private and re.search(r'(?i)[a-z]:[\\/](?!/)|\b(?:\d{1,3}\.){3}\d{1,3}\b|원본/|[\w.-]+@[\w.-]+\.\w+|!\[(?!\[)',title+'\n'+d.body+'\n'+d.domain+'\n'+d.date):
-            raise ValueError('공개 전 본문 점검 필요')
+        if not private and re.search(r'(?i)[a-z]:[\\/](?!/)(?!dev[\\/])|\b(?!127\.0\.0\.1\b)(?:\d{1,3}\.){3}\d{1,3}\b|원본/|[\w.-]+@[\w.-]+\.\w+|!\[(?!\[)',title+'\n'+d.body+'\n'+d.domain+'\n'+d.date):
+            raise ValueError(f'공개 전 본문 점검 필요: {title}')
         groups[d.domain].append(title)
         r = Render(title,docs,backlinks,not private)
         # 표 줄의 위키링크 안 |는 칸 구분이 아니다(옵시디언처럼 \|로 읽는다).

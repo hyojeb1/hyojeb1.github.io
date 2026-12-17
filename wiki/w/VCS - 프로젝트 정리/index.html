@@ -1,0 +1,61 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="same-origin"><link rel="icon" href="../../../assets/profile_icon.png">
+<title>VCS - 프로젝트 정리 · 위키</title><link rel="stylesheet" href="../../../style.css"><link rel="stylesheet" href="../../wiki.css">
+<script defer src="../../search.js"></script></head><body data-root="../../">
+<a class="skip" href="#main">본문으로</a><header class="site-header">
+      <a class="wordmark" href="/"><img src="/assets/profile_icon.png" alt="" aria-hidden="true" />장효제</a>
+      <nav class="nav" aria-label="주요 콘텐츠"><a href="/portfolio/">포트폴리오</a><a href="/travel/">여행</a><a href="/tool/">도구</a><a href="/wiki/" aria-current="page">위키</a></nav>
+    </header>
+<header class="bar"><nav><a class="brand" href="../../"><b>W</b>위키</a><span class="mode">공개</span>
+<div class="search"><input type="search" aria-label="위키 검색" placeholder="문서, 용어, 본문 검색" autocomplete="off">
+<div hidden id="results" aria-live="polite"></div></div></nav></header>
+<main id="main"><div class="layout"><article><div class="meta"><a href="../../#d-LLM">LLM</a> · 자료 · 수집일 2026-12-11</div>
+<h1>VCS - 프로젝트 정리</h1><p>VCS의 프로젝트 정리 문서. 사용자가 말로 하고 STT한 뒤 LLM과 대화하며 만들었다(사용자 확인). 회고는 <a href="../../w/%EC%A7%84%EC%88%A0%20-%20VCS%20%ED%9A%8C%EA%B3%A0/">진술 - VCS 회고</a>.</p>
+<h2 id="게임">게임</h2>
+<ul>
+<li>VCS(Vacuum Cleaner Simulation): 로봇청소기들이 서로 연애하는 VR 게임. 플레이어는 분홍 청소기 '로즈'다.</li>
+<li>게임인재원 AI 부트캠프의 게임잼(주제: 혁신)에서 ydongsoo와 사용자, 2인 팀이 약 3일 동안 함께 만들었다. 아이디어는 ydongsoo가 가져왔다. 원본은 기획과 개발로 역할을 나눠 적었지만, 사용자 뜻에 따라 역할을 나누지 않는다(<a href="../../w/%EC%A7%84%EC%88%A0%20-%20VCS%20%ED%8C%80%20%ED%91%9C%EA%B8%B0/">진술 - VCS 팀 표기</a>).</li>
+</ul>
+<h2 id="기술의 역사 (사용자)">기술의 역사 (사용자)</h2>
+<ul>
+<li>사용자는 노동자(문서에서는 '작업자', 곧 '끝까지 만드는 사람')가 되고 싶어 게임인재원에 왔다. 2년 동안 팀 프로젝트에서 다른 사람에게 기대거나, 이해는 해도 구현하지 못한 경험을 시기별로 적었다. 자체 엔진 프로젝트에서 처음 코드베이스에 기여하는 즐거움을 느꼈다.</li>
+<li>에이전트 시대가 되면서 노동을 워커 에이전트가 맡게 되었다. 문서의 문장: &quot;작업자가 되고 싶었던 내가, 작업자를 부르는 사람이 되었다.&quot;</li>
+<li>용어 주의: 이 문서의 '작업자'는 두 뜻이다. 사람으로서는 노동자(사용자 확인), 에이전트로서는 워커다. 둘 다 영어 'worker'에서 온 말이다. 오케스트레이터는 '메인 에이전트', '지시자'라고 불렀다.</li>
+</ul>
+<h2 id="어떻게 만들었나">어떻게 만들었나</h2>
+<p>과거에 멈췄던 이유마다 다른 설계를 놓았다.</p>
+<table>
+<thead>
+<tr>
+  <th>멈췄던 이유</th>
+  <th>VCS의 설계</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>만들 손이 없었다</td>
+  <td>코덱스와 클로드 코드 워커 여럿을 herdr로 동시에 돌렸다. 마지막 날 PC 3대</td>
+</tr>
+<tr>
+  <td>끝까지 해내지 못했다</td>
+  <td>일 하나 = 결과 하나 = 확인 방법 하나. 오케스트레이터가 빌드 로그, 게임 로그, 스크린샷을 직접 열어 판정했다</td>
+</tr>
+<tr>
+  <td>프로젝트 전체를 쥐지 못했다</td>
+  <td>규칙은 <code>AGENTS.md</code> 한 파일, 결정은 <code>decisions.md</code>에 두었다(<a href="../../w/%EB%8B%A8%EC%9D%BC%20%EC%9B%90%EC%B2%9C/">단일 원천</a>). 에이전트나 PC가 바뀌어도 일이 이어졌다</td>
+</tr>
+<tr>
+  <td>리더로서 무책임했다</td>
+  <td>결정은 사람이 내린다. AI는 사실을 찾고 추천안을 낸다</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>3일의 숫자: 커밋 306개, 작업 지시서 98건과 보고서 95건, C++ 49개 파일 약 1만 4천 줄(에이전트가 읽을 수 있게 로직은 모두 C++).</li>
+<li>다른 생성 도구: 음악은 Suno, 목소리는 ElevenLabs, TV 영상은 Higgsfield, 3D는 에이전트가 짠 Blender 스크립트. Midjourney, Tripo, Meshy, Cascadeur는 써 보거나 검토한 뒤 쓰지 않았다.</li>
+<li>검증 사례: 청소기끼리 끼는 문제를 자동 시험으로 재현해 세고, 고친 뒤 같은 시험으로 다시 셌다. 1.5초 넘는 끼임 7회 → 0회.</li>
+</ul>
+<section><h2>이 문서를 링크한 문서 (2)</h2><ul><li><a href="../../w/%EC%A7%84%EC%88%A0%20-%20VCS%20%ED%8C%80%20%ED%91%9C%EA%B8%B0/">진술 - VCS 팀 표기</a></li><li><a href="../../w/%EC%A7%84%EC%88%A0%20-%20VCS%20%ED%9A%8C%EA%B3%A0/">진술 - VCS 회고</a></li></ul></section></article><aside><details open><summary>목차</summary><a class="l2" href="#%EA%B2%8C%EC%9E%84">게임</a><a class="l2" href="#%EA%B8%B0%EC%88%A0%EC%9D%98%20%EC%97%AD%EC%82%AC%20%28%EC%82%AC%EC%9A%A9%EC%9E%90%29">기술의 역사 (사용자)</a><a class="l2" href="#%EC%96%B4%EB%96%BB%EA%B2%8C%20%EB%A7%8C%EB%93%A4%EC%97%88%EB%82%98">어떻게 만들었나</a></details></aside></div></main><footer class="foot"><a href="../../">전체 문서</a><a href="#">맨 위로</a></footer><footer class="site-footer" id="contact">
+      <p class="links"><a href="mailto:gywpjang@naver.com">gywpjang@naver.com</a><a href="https://github.com/hyojeb1" rel="noreferrer noopener">GitHub</a></p>
+    </footer></body></html>

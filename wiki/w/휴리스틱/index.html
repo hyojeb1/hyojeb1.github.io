@@ -1,0 +1,116 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="same-origin"><link rel="icon" href="../../../assets/profile_icon.png">
+<title>휴리스틱 · 위키</title><link rel="stylesheet" href="../../../style.css"><link rel="stylesheet" href="../../wiki.css">
+<script defer src="../../search.js"></script></head><body data-root="../../">
+<a class="skip" href="#main">본문으로</a><header class="site-header">
+      <a class="wordmark" href="/"><img src="/assets/profile_icon.png" alt="" aria-hidden="true" />장효제</a>
+      <nav class="nav" aria-label="주요 콘텐츠"><a href="/portfolio/">포트폴리오</a><a href="/travel/">여행</a><a href="/tool/">도구</a><a href="/wiki/" aria-current="page">위키</a></nav>
+    </header>
+<header class="bar"><nav><a class="brand" href="../../"><b>W</b>위키</a><span class="mode">공개</span>
+<div class="search"><input type="search" aria-label="위키 검색" placeholder="문서, 용어, 본문 검색" autocomplete="off">
+<div hidden id="results" aria-live="polite"></div></div></nav></header>
+<main id="main"><div class="layout"><article><div class="meta"><a href="../../#d-%EA%B2%8C%EC%9E%84%20%EC%97%94%EC%A7%84">게임 엔진</a> · 개념 · 수집일 2026-12-15</div>
+<h1>휴리스틱</h1><div class="callout" role="note"><p class="callout-title">휴리스틱</p><ul>
+<li>정의: 정확한 해를 찾는 고전적 방법이 너무 느리거나 실패할 때, 최적성, 완전성, 정확도를 속도와 바꿔 충분히 좋은 답을 내는 기법. 이론이나 실험·실제 데이터에서 끌어낸 것도 있고, 경험에서 나온 어림 규칙도 있다.</li>
+<li>별칭: 'heuristic'</li>
+<li>도메인: 게임 엔진</li>
+<li>확인: 대기</li>
+</ul>
+</div>
+<h2 id="1. 개요">1. 개요</h2>
+<p>휴리스틱(heuristic)은 정확한 해를 찾는 고전적 방법이 너무 느리거나 실패할 때, 최적성이나 정확도를 속도와 바꿔 빠르게 문제를 푸는 기법이다<sup class="footnote-ref" id="fnref-1"><a href="#fn-1">1</a></sup>. 목표는 지금 문제를 풀기에 충분히 좋은 답을 적당한 시간 안에 내는 것이다<sup class="footnote-ref" id="fnref-2"><a href="#fn-2">2</a></sup>.</p>
+<h2 id="2. 상세">2. 상세</h2>
+<h3 id="2.1 휴리스틱 함수">2.1 휴리스틱 함수</h3>
+<p>탐색 알고리즘에서 갈림길마다 가진 정보로 선택지에 순위를 매겨 어느 쪽으로 갈지 정하는 함수다<sup class="footnote-ref" id="fnref-3"><a href="#fn-3">3</a></sup>. 모든 가지를 만들지 않고 답에 이를 가능성이 큰 가지를 고른다<sup class="footnote-ref" id="fnref-4"><a href="#fn-4">4</a></sup>.</p>
+<h3 id="2.2 예">2.2 예</h3>
+<table>
+<thead>
+<tr>
+  <th>예</th>
+  <th>방법</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>외판원 문제</td>
+  <td>탐욕 알고리즘. 나중은 따지지 않고 지금 가장 좋은 다음 걸음을 고른다<sup class="footnote-ref" id="fnref-5"><a href="#fn-5">5</a></sup></td>
+</tr>
+<tr>
+  <td>A* 탐색</td>
+  <td>지금까지의 실제 경로 비용에 남은 비용의 휴리스틱 추정을 더한다<sup class="footnote-ref" id="fnref-6"><a href="#fn-6">6</a></sup></td>
+</tr>
+<tr>
+  <td>백신 프로그램</td>
+  <td>바이러스에 흔한 코드·행동 패턴으로 감염을 추정한다<sup class="footnote-ref" id="fnref-7"><a href="#fn-7">7</a></sup></td>
+</tr>
+</tbody>
+</table>
+<h3 id="2.3 함정">2.3 함정</h3>
+<p>이론이나 데이터에서 끌어낸 휴리스틱보다 경험만으로 만든 어림 규칙이 함정이 더 많다<sup class="footnote-ref" id="fnref-8"><a href="#fn-8">8</a></sup>.</p>
+<h2 id="3. 내 프로젝트에서">3. 내 프로젝트에서</h2>
+<p>Only_Won의 게임 봇은 매 프레임 규칙으로 비용을 매겨 행동을 고른다<sup class="footnote-ref" id="fnref-9"><a href="#fn-9">9</a></sup>.</p>
+<table>
+<thead>
+<tr>
+  <th>규칙</th>
+  <th>코드</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>돈 줍기 비용 = 거리 + 0.25 × 담당 구역까지 거리</td>
+  <td><code>cost = distance + .25f * Vector2.Distance(zone, q.pos)</code></td>
+</tr>
+<tr>
+  <td>이미 노리던 돈이면 −65, 상대가 더 가까우면 +130</td>
+  <td><code>cost -= 65</code>, <code>cost += 130</code></td>
+</tr>
+<tr>
+  <td>위협도 = 상대가 가진 돈 × 34 + 점수 × 2 − 거리</td>
+  <td><code>other.cash * 34 + other.score * 2 - distance</code></td>
+</tr>
+<tr>
+  <td>가진 돈이 6 이상이거나 HP가 1 이하면 입금하러 간다</td>
+  <td><code>p.cash &gt;= Mathf.Min(6, ...) \|\| p.hp &lt;= 1</code></td>
+</tr>
+<tr>
+  <td>기차는 1.25초 뒤 위치를 예측해 피한다</td>
+  <td><code>trains.cs</code>의 <code>lane.Front(lane.age + 1.25f)</code></td>
+</tr>
+</tbody>
+</table>
+<p>규칙과 가중치(0.25, 65, 130, 34)는 데이터나 보상 없이 사람이 직접 정했다<sup class="footnote-ref" id="fnref-10"><a href="#fn-10">10</a></sup><sup class="footnote-ref" id="fnref-9"><a href="#fn-9">9</a></sup>. t44는 봇이 정교해 보이는 까닭을 학습이 아니라 반응 지연·조준 오차가 없고 모든 정보를 보기 때문으로 봤다<sup class="footnote-ref" id="fnref-9"><a href="#fn-9">9</a></sup>.</p>
+<h2 id="4. 헷갈리는 말">4. 헷갈리는 말</h2>
+<ul>
+<li>학습(머신러닝, 강화학습): 데이터나 보상으로 판단을 배운다. 휴리스틱도 실험·실제 데이터에서 끌어낼 수 있다<sup class="footnote-ref" id="fnref-8"><a href="#fn-8">8</a></sup>.</li>
+</ul>
+<h2 id="5. 복습 질문">5. 복습 질문</h2>
+<ol>
+<li>Only_Won 봇의 가중치(0.25, 65, 130)는 학습으로 얻은 값인가?</li>
+</ol>
+<details class="callout"><summary>답</summary><p>아니다. 사람이 정했다. 최적을 보장하지 않고 빠르게 쓸 만한 행동을 고르므로 휴리스틱이다. 데이터에서 끌어낸 휴리스틱도 있다.</p>
+</details>
+<ol start="2">
+<li>휴리스틱은 속도를 얻으려고 무엇을 내주나?</li>
+</ol>
+<details class="callout"><summary>답</summary><p>최적성, 완전성, 정확도나 정밀도.</p>
+</details>
+<h2 id="각주">각주</h2>
+<section class="footnotes">
+<ol>
+<li id="fn-1"><p><a rel="noreferrer" href="https://en.wikipedia.org/wiki/Heuristic_%28computer_science%29">영어 위키백과 'Heuristic (computer science)'</a> 첫머리 — 'This is achieved by trading optimality, completeness, accuracy, or precision for speed.' 문서 맨 위에 '출처 보강 필요'(2025-11) 표시가 있다.<a href="#fnref-1" class="footnote">&#8617;</a></p></li>
+<li id="fn-2"><p>같은 문서의 'Definition and motivation' 절 — 'to produce a solution in a reasonable time frame that is good enough for solving the problem at hand'<a href="#fnref-2" class="footnote">&#8617;</a></p></li>
+<li id="fn-3"><p>같은 문서 첫머리 — 'a function that ranks alternatives in search algorithms at each branching step based on available information to decide which branch to follow'<a href="#fnref-3" class="footnote">&#8617;</a></p></li>
+<li id="fn-4"><p>같은 문서의 'Newell and Simon' 절 — 'a heuristic selects branches more likely to produce outcomes than other branches'<a href="#fnref-4" class="footnote">&#8617;</a></p></li>
+<li id="fn-5"><p>같은 문서의 'Travelling salesman problem' 절 — 'pick whatever is currently the best next step regardless of whether that prevents (or even makes impossible) good steps later'<a href="#fnref-5" class="footnote">&#8617;</a></p></li>
+<li id="fn-6"><p>같은 문서의 'Common Heuristic Algorithms in AI' 절 — 'A* combines both the actual path cost and the heuristic estimate of the remaining cost to reach the goal.'<a href="#fnref-6" class="footnote">&#8617;</a></p></li>
+<li id="fn-7"><p>같은 문서의 'Antivirus software' 절 — 'Heuristic scanning looks for code and/or behavioral patterns common to a class or family of viruses'<a href="#fnref-7" class="footnote">&#8617;</a></p></li>
+<li id="fn-8"><p>같은 문서의 'Pitfalls' 절(출처 없음 표시가 있다) — 'Some heuristics ... are arrived at based on either experimental or real world data.', 'Others are just rules of thumb ... The latter are exposed to a larger number of pitfalls.'<a href="#fnref-8" class="footnote">&#8617;</a></p></li>
+<li id="fn-9"><p>Only_Won 오케스트레이터 t44의 보고, 2026-12-15. 수치는 Only_Won의 <code>bots.cs</code>, <code>trains.cs</code>와 대조했다(기록의 같은 항목). 원본 아님.<a href="#fnref-9" class="footnote">&#8617;</a></p></li>
+<li id="fn-10"><p>t44(Only_Won 오케스트레이터)가 '사용자 지시'로 전한 정의, 2026-12-15(기록의 '수집 | 휴리스틱 (t44 경유)'). 원본 아님. 원본 'Pitfalls' 절은 휴리스틱이 이론이나 데이터에 기반할 수도 있다고 보므로, 이 설명은 Only_Won 봇에만 쓴다.<a href="#fnref-10" class="footnote">&#8617;</a></p></li>
+</ol>
+</section>
+</article><aside><details open><summary>목차</summary><a class="l2" href="#1.%20%EA%B0%9C%EC%9A%94">1. 개요</a><a class="l2" href="#2.%20%EC%83%81%EC%84%B8">2. 상세</a><a class="l3" href="#2.1%20%ED%9C%B4%EB%A6%AC%EC%8A%A4%ED%8B%B1%20%ED%95%A8%EC%88%98">2.1 휴리스틱 함수</a><a class="l3" href="#2.2%20%EC%98%88">2.2 예</a><a class="l3" href="#2.3%20%ED%95%A8%EC%A0%95">2.3 함정</a><a class="l2" href="#3.%20%EB%82%B4%20%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%EC%97%90%EC%84%9C">3. 내 프로젝트에서</a><a class="l2" href="#4.%20%ED%97%B7%EA%B0%88%EB%A6%AC%EB%8A%94%20%EB%A7%90">4. 헷갈리는 말</a><a class="l2" href="#5.%20%EB%B3%B5%EC%8A%B5%20%EC%A7%88%EB%AC%B8">5. 복습 질문</a><a class="l2" href="#%EA%B0%81%EC%A3%BC">각주</a></details></aside></div></main><footer class="foot"><a href="../../">전체 문서</a><a href="#">맨 위로</a></footer><footer class="site-footer" id="contact">
+      <p class="links"><a href="mailto:gywpjang@naver.com">gywpjang@naver.com</a><a href="https://github.com/hyojeb1" rel="noreferrer noopener">GitHub</a></p>
+    </footer></body></html>

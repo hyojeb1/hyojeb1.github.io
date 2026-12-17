@@ -1,0 +1,26 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="same-origin"><link rel="icon" href="../../../assets/profile_icon.png">
+<title>MDN - Redirections in HTTP · 위키</title><link rel="stylesheet" href="../../../style.css"><link rel="stylesheet" href="../../wiki.css">
+<script defer src="../../search.js"></script></head><body data-root="../../">
+<a class="skip" href="#main">본문으로</a><header class="site-header">
+      <a class="wordmark" href="/"><img src="/assets/profile_icon.png" alt="" aria-hidden="true" />장효제</a>
+      <nav class="nav" aria-label="주요 콘텐츠"><a href="/portfolio/">포트폴리오</a><a href="/travel/">여행</a><a href="/tool/">도구</a><a href="/wiki/" aria-current="page">위키</a></nav>
+    </header>
+<header class="bar"><nav><a class="brand" href="../../"><b>W</b>위키</a><span class="mode">공개</span>
+<div class="search"><input type="search" aria-label="위키 검색" placeholder="문서, 용어, 본문 검색" autocomplete="off">
+<div hidden id="results" aria-live="polite"></div></div></nav></header>
+<main id="main"><div class="layout"><article><div class="meta"><a href="../../#d-%EC%9B%B9">웹</a> · 자료 · 수집일 2026-12-14</div>
+<h1>MDN - Redirections in HTTP</h1><p>리다이렉트의 MDN 안내서.</p>
+<ul>
+<li>출처: <a rel="noreferrer" href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Redirections">https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Redirections</a></li>
+<li>원문: &quot;URL redirection, also known as URL forwarding, is a technique to give more than one URL address to a page, a form, a whole website, or a web application.&quot;</li>
+<li>서버가 3xx 응답과 새 주소를 보내면 브라우저가 <strong>사람이 누르지 않아도</strong> 새 주소로 간다. 영구(<code>301</code>, <code>308</code>: 사이트 재구성), 임시(<code>302</code>, <code>307</code>) 등이 있다.</li>
+<li>서버 없이도 된다: HTML의 <code>&lt;meta http-equiv=&quot;Refresh&quot;&gt;</code>, JS의 <code>window.location</code>. 서버 설정을 못 하는 정적 사이트는 이 방식을 쓴다.</li>
+<li>쓰임: 주소를 바꿀 때 예전 링크(북마크, 다른 사이트의 링크)가 끊기지 않게 한다(&quot;Keeping links alive&quot;). 사이트 안의 링크는 리다이렉트 대신 링크 자체를 고치라고 권한다.</li>
+</ul>
+<h2 id="이 위키에서 본 점">이 위키에서 본 점</h2>
+<p>사용자는 홈의 카드 이름표가 가는 곳과 맞지 않는 문제를 '리다이렉트'라고 불러 오케스트레이터가 헷갈렸다. 그것은 링크의 문구 문제다. 포트폴리오 사이트의 <code>index.html</code>에 있던 <code>location.replace('/portfolio/' + location.hash)</code>가 진짜 리다이렉트(JS 방식)였다.</p>
+<section><h2>이 문서를 링크한 문서 (1)</h2><ul><li><a href="../../w/%EC%A7%80%EC%8B%9C%EB%AC%B8%20%EC%93%B0%EB%8A%94%20%EB%B2%95/">지시문 쓰는 법</a></li></ul></section></article><aside><details open><summary>목차</summary><a class="l2" href="#%EC%9D%B4%20%EC%9C%84%ED%82%A4%EC%97%90%EC%84%9C%20%EB%B3%B8%20%EC%A0%90">이 위키에서 본 점</a></details></aside></div></main><footer class="foot"><a href="../../">전체 문서</a><a href="#">맨 위로</a></footer><footer class="site-footer" id="contact">
+      <p class="links"><a href="mailto:gywpjang@naver.com">gywpjang@naver.com</a><a href="https://github.com/hyojeb1" rel="noreferrer noopener">GitHub</a></p>
+    </footer></body></html>

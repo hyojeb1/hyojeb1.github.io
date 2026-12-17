@@ -1,0 +1,64 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="same-origin"><link rel="icon" href="../../../assets/profile_icon.png">
+<title>위키 활용 · 위키</title><link rel="stylesheet" href="../../../style.css"><link rel="stylesheet" href="../../wiki.css">
+<script defer src="../../search.js"></script></head><body data-root="../../">
+<a class="skip" href="#main">본문으로</a><header class="site-header">
+      <a class="wordmark" href="/"><img src="/assets/profile_icon.png" alt="" aria-hidden="true" />장효제</a>
+      <nav class="nav" aria-label="주요 콘텐츠"><a href="/portfolio/">포트폴리오</a><a href="/travel/">여행</a><a href="/tool/">도구</a><a href="/wiki/" aria-current="page">위키</a></nav>
+    </header>
+<header class="bar"><nav><a class="brand" href="../../"><b>W</b>위키</a><span class="mode">공개</span>
+<div class="search"><input type="search" aria-label="위키 검색" placeholder="문서, 용어, 본문 검색" autocomplete="off">
+<div hidden id="results" aria-live="polite"></div></div></nav></header>
+<main id="main"><div class="layout"><article><div class="meta"><a href="../../#d-%EA%B3%B5%ED%86%B5">공통</a> · 개념</div>
+<h1>위키 활용</h1><p>사용자가 이 위키를 어디에 쓰는지 정리한다. 쓰임은 둘이다. 사용자의 학습, 그리고 새 프로젝트에서 에이전트에게 읽힐 사전이다.</p>
+<h2 id="역할 나누기">역할 나누기</h2>
+<p><a href="../../w/LLM%20Wiki%20%28%EC%B9%B4%ED%8C%8C%EC%8B%9C%29/">카파시</a>의 글은 역할을 이렇게 나눈다. 원문: &quot;The human's job is to curate sources, direct the analysis, ask good questions, and think about what it all means. The LLM's job is everything else.&quot;</p>
+<p>위키는 LLM이 쓴다. 그러므로 <strong>위키가 자란다고 사용자가 배우는 것은 아니다.</strong> 학습은 사용자가 원본을 고르고, 묻고, 판단하는 대화에서 일어난다. 2026-12-11의 예: 사용자는 수집 중에 린트를 처음 알았고, '컨텍스트'의 두 뜻을 갈랐고, herdr에 대한 오해를 바로잡았다(<a href="../../w/%EC%A7%84%EC%88%A0%20-%20herdr%EB%A5%BC%20%EC%93%B0%EA%B2%8C%20%EB%90%9C%20%EA%B3%84%EA%B8%B0/">진술 - herdr를 쓰게 된 계기</a>).</p>
+<h2 id="1. 사용자의 학습">1. 사용자의 학습</h2>
+<table>
+<thead>
+<tr>
+  <th>언제</th>
+  <th>작업</th>
+  <th>얻는 것</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>글이나 영상을 보고 나서</td>
+  <td>수집</td>
+  <td>출처와 대조하며 잘못 알던 것이 드러난다</td>
+</tr>
+<tr>
+  <td>헷갈리거나 궁금할 때</td>
+  <td>질의</td>
+  <td>답이 위키에 남아 다시 쓸 수 있다</td>
+</tr>
+<tr>
+  <td>프로젝트를 마치거나 멈췄을 때</td>
+  <td>회고를 진술로 남김</td>
+  <td>경험이 지식이 된다(<a href="../../w/Vampy%20%ED%9A%8C%EA%B3%A0/">Vampy 회고</a>)</td>
+</tr>
+<tr>
+  <td>LLM이 새 용어를 등록했을 때</td>
+  <td>용어 확인</td>
+  <td>위키의 말이 사용자의 말과 맞는다</td>
+</tr>
+<tr>
+  <td>가끔</td>
+  <td>단어 퀴즈</td>
+  <td>사용자가 용어를 제 뜻으로 설명할 수 있게 된다</td>
+</tr>
+</tbody>
+</table>
+<p>용어 확인은 LLM이 쓴 말을 사용자가 검사하는 것이고, 단어 퀴즈는 사용자가 아는 것을 LLM이 검사하는 것이다. 방향이 반대다.</p>
+<h2 id="2. 새 프로젝트에서 에이전트에게 읽힐 사전">2. 새 프로젝트에서 에이전트에게 읽힐 사전</h2>
+<ul>
+<li><strong>복사하지 않고 가리킨다.</strong> 용어집을 프로젝트에 복사하면 원천이 둘로 갈라진다(<a href="../../w/%EB%8B%A8%EC%9D%BC%20%EC%9B%90%EC%B2%9C/">단일 원천</a>). 프로젝트의 <code>AGENTS.md</code>에 &quot;용어는 <code>C:\Dev\11위키\위키\용어집.md</code>를 따른다&quot;처럼 경로만 적는다. 클로드 코드와 코덱스가 둘 다 <code>AGENTS.md</code>를 읽으므로, herdr에서 둘을 함께 써도 같은 사전을 본다.</li>
+<li><strong>이 위키는 프로젝트 용어집이 아니다.</strong> 같은 말이 다른 뜻으로 쓰이는 곳에서 경계를 나눈다(<a href="../../w/%EB%8F%84%EB%A9%94%EC%9D%B8/">도메인</a>). 이 위키는 일반 용어와 사용자의 작업 방식(워크플로, 오케스트레이터, 단일 원천, 바이브 코딩, NO AI 등)을 준다. 게임 안의 말(예: D.O.G.의 'Donation')은 그 프로젝트의 용어집에 둔다.</li>
+<li><strong>도메인으로 범위를 좁힌다.</strong> 용어집에는 게임인재원, D.O.G. 같은 개인 정보도 있다. 에이전트에게는 &quot;LLM, 소프트웨어 설계 도메인만 참고하라&quot;처럼 도메인으로 읽을 범위를 정한다.</li>
+</ul>
+</article><aside><details open><summary>목차</summary><a class="l2" href="#%EC%97%AD%ED%95%A0%20%EB%82%98%EB%88%84%EA%B8%B0">역할 나누기</a><a class="l2" href="#1.%20%EC%82%AC%EC%9A%A9%EC%9E%90%EC%9D%98%20%ED%95%99%EC%8A%B5">1. 사용자의 학습</a><a class="l2" href="#2.%20%EC%83%88%20%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%EC%97%90%EC%84%9C%20%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8%EC%97%90%EA%B2%8C%20%EC%9D%BD%ED%9E%90%20%EC%82%AC%EC%A0%84">2. 새 프로젝트에서 에이전트에게 읽힐 사전</a></details></aside></div></main><footer class="foot"><a href="../../">전체 문서</a><a href="#">맨 위로</a></footer><footer class="site-footer" id="contact">
+      <p class="links"><a href="mailto:gywpjang@naver.com">gywpjang@naver.com</a><a href="https://github.com/hyojeb1" rel="noreferrer noopener">GitHub</a></p>
+    </footer></body></html>

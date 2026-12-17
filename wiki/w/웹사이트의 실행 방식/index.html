@@ -1,0 +1,63 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="same-origin"><link rel="icon" href="../../../assets/profile_icon.png">
+<title>웹사이트의 실행 방식 · 위키</title><link rel="stylesheet" href="../../../style.css"><link rel="stylesheet" href="../../wiki.css">
+<script defer src="../../search.js"></script></head><body data-root="../../">
+<a class="skip" href="#main">본문으로</a><header class="site-header">
+      <a class="wordmark" href="/"><img src="/assets/profile_icon.png" alt="" aria-hidden="true" />장효제</a>
+      <nav class="nav" aria-label="주요 콘텐츠"><a href="/portfolio/">포트폴리오</a><a href="/travel/">여행</a><a href="/tool/">도구</a><a href="/wiki/" aria-current="page">위키</a></nav>
+    </header>
+<header class="bar"><nav><a class="brand" href="../../"><b>W</b>위키</a><span class="mode">공개</span>
+<div class="search"><input type="search" aria-label="위키 검색" placeholder="문서, 용어, 본문 검색" autocomplete="off">
+<div hidden id="results" aria-live="polite"></div></div></nav></header>
+<main id="main"><div class="layout"><article><div class="meta"><a href="../../#d-%EC%9B%B9">웹</a> · 개념 · 수집일 2026-12-14</div>
+<h1>웹사이트의 실행 방식</h1><p>주로 C++ 엔진을 써 온 사용자가 웹의 실행 방식을 잡기 위한 문서. 계기는 사용자의 질문이다(<a href="../../w/%EC%A7%84%EC%88%A0%20-%20%EC%9B%B9%20%EA%B2%BD%ED%97%98/">진술 - 웹 경험</a>): '127.0.0.1:8765에서는 js가 빌드되지 않으므로 체스판이 안 움직이는가?' 실제 원인은 빌드가 아니라 캐시였다.</p>
+<h2 id="브라우저가 페이지를 띄우는 과정">브라우저가 페이지를 띄우는 과정</h2>
+<ol>
+<li>브라우저가 서버에 URL로 HTML, CSS, JS 파일을 달라고 한다.</li>
+<li>서버는 파일을 <strong>그대로</strong> 보낸다.</li>
+<li>브라우저가 받은 JS를 바로 실행한다. 컴파일은 브라우저 안에서 저절로 일어난다(<a href="../../w/MDN%20-%20Compile/">MDN - Compile</a>).</li>
+<li>받은 파일은 캐시에 저장해 두고, 다음에 다시 쓸 수 있다(<a href="../../w/MDN%20-%20HTTP%20caching/">MDN - HTTP caching</a>).</li>
+</ol>
+<h2 id="포트폴리오 사이트의 경우 (2026-12-14 저장소 확인)">포트폴리오 사이트의 경우 (2026-12-14 저장소 확인)</h2>
+<ul>
+<li>JS에는 빌드 단계가 없다. 고친 <code>.js</code> 파일이 곧 실행되는 파일이다.</li>
+<li>이 저장소에서 '빌드'라고 부르는 것은 둘뿐이고 홈의 JS와 무관하다: <code>scripts/build-travel.py</code>(여행 원고 <code>data/travel/*.md</code>로 <code>travel/</code> HTML 생성), <code>scripts/build-site.py</code>(공개할 폴더만 모아 배포용으로 복사).</li>
+<li>로컬에서는 <code>python -m http.server 8765 --bind 127.0.0.1</code>로 띄운다(<code>README.md</code>). ES Module과 <code>fetch</code>를 쓰므로 파일을 더블클릭(<code>file://</code>)해서는 안 열린다.</li>
+</ul>
+<h2 id="화면이 고친 대로 안 바뀔 때">화면이 고친 대로 안 바뀔 때</h2>
+<ol>
+<li>캐시를 의심한다. 강력 새로고침(크롬, 엣지에서 흔히 <code>Ctrl+Shift+R</code>)을 한다.</li>
+<li>그래도 안 되면 개발자 도구('F12')의 'Console' 탭에서 빨간 오류를 본다(<a href="../../w/MDN%20-%20What%20are%20browser%20developer%20tools/">MDN - What are browser developer tools</a>).</li>
+</ol>
+<h2 id="C++과 비교">C++과 비교</h2>
+<table>
+<thead>
+<tr>
+  <th>C++ 게임 엔진</th>
+  <th>웹</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>소스를 컴파일·링크해 실행 파일을 만든다</td>
+  <td>JS 파일을 그대로 배포한다. 브라우저가 받아서 실행한다(Lua, 파이썬 스크립트에 가깝다)</td>
+</tr>
+<tr>
+  <td>실행 파일과 런타임</td>
+  <td>브라우저가 런타임이다</td>
+</tr>
+<tr>
+  <td>옛 DLL이나 에셋이 남아 새 버전 대신 로드됨</td>
+  <td>캐시에 남은 옛 파일이 새 파일 대신 쓰임</td>
+</tr>
+<tr>
+  <td>디버거, 로그 창</td>
+  <td>개발자 도구의 'Console'</td>
+</tr>
+</tbody>
+</table>
+<p>이 비교는 t2w가 제안하고 LLM이 정리한 것이다.</p>
+<section><h2>이 문서를 링크한 문서 (5)</h2><ul><li><a href="../../w/GitHub%20Pages%EC%99%80%20%EC%9D%B4%20%EC%82%AC%EC%9D%B4%ED%8A%B8%EC%9D%98%20%EB%B0%B0%ED%8F%AC/">GitHub Pages와 이 사이트의 배포</a></li><li><a href="../../w/MDN%20-%20HTTP%20caching/">MDN - HTTP caching</a></li><li><a href="../../w/URL%EA%B3%BC%20%ED%8E%98%EC%9D%B4%EC%A7%80/">URL과 페이지</a></li><li><a href="../../w/%EC%A7%80%EC%8B%9C%EB%AC%B8%20%EC%93%B0%EB%8A%94%20%EB%B2%95/">지시문 쓰는 법</a></li><li><a href="../../w/%EC%A7%84%EC%88%A0%20-%20%EC%9B%B9%20%EA%B2%BD%ED%97%98/">진술 - 웹 경험</a></li></ul></section></article><aside><details open><summary>목차</summary><a class="l2" href="#%EB%B8%8C%EB%9D%BC%EC%9A%B0%EC%A0%80%EA%B0%80%20%ED%8E%98%EC%9D%B4%EC%A7%80%EB%A5%BC%20%EB%9D%84%EC%9A%B0%EB%8A%94%20%EA%B3%BC%EC%A0%95">브라우저가 페이지를 띄우는 과정</a><a class="l2" href="#%ED%8F%AC%ED%8A%B8%ED%8F%B4%EB%A6%AC%EC%98%A4%20%EC%82%AC%EC%9D%B4%ED%8A%B8%EC%9D%98%20%EA%B2%BD%EC%9A%B0%20%282026-12-14%20%EC%A0%80%EC%9E%A5%EC%86%8C%20%ED%99%95%EC%9D%B8%29">포트폴리오 사이트의 경우 (2026-12-14 저장소 확인)</a><a class="l2" href="#%ED%99%94%EB%A9%B4%EC%9D%B4%20%EA%B3%A0%EC%B9%9C%20%EB%8C%80%EB%A1%9C%20%EC%95%88%20%EB%B0%94%EB%80%94%20%EB%95%8C">화면이 고친 대로 안 바뀔 때</a><a class="l2" href="#C%2B%2B%EA%B3%BC%20%EB%B9%84%EA%B5%90">C++과 비교</a></details></aside></div></main><footer class="foot"><a href="../../">전체 문서</a><a href="#">맨 위로</a></footer><footer class="site-footer" id="contact">
+      <p class="links"><a href="mailto:gywpjang@naver.com">gywpjang@naver.com</a><a href="https://github.com/hyojeb1" rel="noreferrer noopener">GitHub</a></p>
+    </footer></body></html>

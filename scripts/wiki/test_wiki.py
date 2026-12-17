@@ -17,7 +17,7 @@ with TemporaryDirectory() as temp:
     root = Path(temp)
     folder = root/'위키'
     folder.mkdir()
-    (folder/'비공개.md').write_text('---\n종류: 개념\n도메인: 웹\n---\nPRIVATE_TOKEN',encoding='utf8')
+    (folder/'비공개.md').write_text('---\n종류: 개념\n도메인: 웹\n공개: 아니오\n---\nPRIVATE_TOKEN',encoding='utf8')
     (folder/'용어집.md').write_text('### 개인\nPRIVATE_TOKEN',encoding='utf8')
     (folder/'이웃.md').write_text('---\n종류: 개념\n도메인: 웹\n공개: 예\n---\n## D.O.G.\n이웃 문서',encoding='utf8')
     doc = folder/'공개 (1.0).md'
@@ -36,9 +36,9 @@ with TemporaryDirectory() as temp:
     assert table.count('<td>') == 3 and '이웃/#D.O.G.">D.O.G.</a>' in table
     assert 'href="#개요 (1.0)">읽기</a>' in table and '[[' not in table
     assert 'w/공개 (1.0)/' in unquote(build(read_docs(root,True))['w/이웃/index.html'].decode())
-    # 공개 표시를 빼면 그 문서는 공개판에서 빠진다.
+    # 공개 표시가 없어도 공개되고, `공개: 아니오`면 빠진다.
     approve(sample,'')
-    assert f'w/{doc.stem}/index.html' not in build(read_docs(root,True))
+    assert f'w/{doc.stem}/index.html' in build(read_docs(root,True))
     approve(sample,'공개: 아니오\n')
     assert f'w/{doc.stem}/index.html' not in build(read_docs(root,True))
     # 미공개 문서·표제어 링크는 글자만 남는다.
@@ -46,9 +46,19 @@ with TemporaryDirectory() as temp:
         approve(body)
         out = build(read_docs(root,True))[f'w/{doc.stem}/index.html'].decode()
         assert shown in out and 'PRIVATE_TOKEN' not in out and '%EA%B0%9C%EC%9D%B8' not in out and '%EB%B9%84' not in out
-    for body in ['![a](image.jpg)','C:\\secret']:
+    for body in ['![a](image.jpg)','C:\\secret','C:\\Users\\me','0.0.0.0','10.0.0.1']:
         approve(body)
         rejected(lambda:build(read_docs(root,True)))
+    # 프로젝트 폴더 경로와 자기 컴퓨터 주소는 공개해도 된다.
+    approve('`C:\\Dev\\08Vcs`와 `127.0.0.1`')
+    build(read_docs(root,True))
+    # 금지어 목록의 이름이 공개 문서에 있으면 멈춘다.
+    (root/'도구').mkdir()
+    (root/'도구'/'공개 금지어.txt').write_text('# 주석\n홍길동\n',encoding='utf8')
+    approve('홍길동이 왔다')
+    rejected(lambda:read_docs(root,True))
+    approve('사용자가 왔다')
+    read_docs(root,True)
     # 각주: 본문의 [^1]이 각주로 이어지고 각주에서 본문으로 돌아온다.
     approve('문장[^1]. 또 문장[^2].\n\n## 각주\n\n[^1]: 첫 출처 [[이웃]]\n[^2]: 둘째 출처\n')
     out = build(read_docs(root,True))[f'w/{doc.stem}/index.html'].decode()
