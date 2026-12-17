@@ -165,6 +165,18 @@ class Render(mistune.HTMLRenderer):
         return f'<a href="{href}">{e(alias or target.lstrip("#"))}</a>'
 
     def image(self,text,url,title=None):
+        video = re.fullmatch(YOUTUBE,url)
+        if video and not text and not title:
+            return (f'<iframe class="youtube" title="{e(self.title)} - YouTube" loading="lazy" '
+                    f'src="https://www.youtube-nocookie.com/embed/{video[1]}" '
+                    'referrerpolicy="strict-origin-when-cross-origin" '
+                    'allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>')
+        if re.match(r'https?://[^/\s]+',url,re.I):
+            alt = e(unescape(re.sub(r'<[^>]*>', '', text)))
+            return (f'<img class="external" src="{e(url)}" alt="{alt}" '
+                    'loading="lazy" referrerpolicy="no-referrer">')
+        if self.strict:
+            raise ValueError('Expected HTTP(S) image URL')
         return text
 
     def link(self,text,url,title=None):
@@ -217,12 +229,14 @@ def page(title, main, private, depth=0, site=None):
 <div hidden id="results" aria-live="polite"></div></div>{logout}</nav></header>
 <main id="main">{main}</main><footer class="foot"><a href="{prefix}">전체 문서</a><a href="#">맨 위로</a></footer>{foot}</body></html>'''
 
+YOUTUBE = r'https://www\.youtube\.com/watch\?v=([a-zA-Z0-9_-]{11})'
+
 def build(docs, private=False, site=None):
     files = {f:(HERE/f).read_bytes() for f in ('wiki.css','search.js')}
     groups, backlinks = defaultdict(list),defaultdict(set)
     rendered, index = {}, []
     for title,d in sorted(docs.items()):
-        if not private and re.search(r'(?i)[a-z]:[\\/](?!/)(?!dev[\\/])|\b(?!127\.0\.0\.1\b)(?:\d{1,3}\.){3}\d{1,3}\b|원본/|[\w.-]+@[\w.-]+\.\w+|!\[(?!\[)',title+'\n'+d.body+'\n'+d.domain+'\n'+d.date):
+        if not private and re.search(r'(?i)[a-z]:[\\/](?!/)(?!dev[\\/])|\b(?!127\.0\.0\.1\b)(?:\d{1,3}\.){3}\d{1,3}\b|원본/|[\w.-]+@[\w.-]+\.\w+',title+'\n'+d.body+'\n'+d.domain+'\n'+d.date):
             raise ValueError(f'공개 전 본문 점검 필요: {title}')
         groups[d.domain].append(title)
         r = Render(title,docs,backlinks,not private)

@@ -46,7 +46,14 @@ with TemporaryDirectory() as temp:
         approve(body)
         out = build(read_docs(root,True))[f'w/{doc.stem}/index.html'].decode()
         assert shown in out and 'PRIVATE_TOKEN' not in out and '%EA%B0%9C%EC%9D%B8' not in out and '%EB%B9%84' not in out
-    for body in ['![a](image.jpg)','C:\\secret','C:\\Users\\me','0.0.0.0','10.0.0.1']:
+    approve('![](https://www.youtube.com/watch?v=ueA116hO_ho)')
+    for private in (True,False):
+        page = build(read_docs(root,not private),private=private)[f'w/{doc.stem}/index.html'].decode()
+        assert page.count('<iframe ') == 1 and 'src="https://www.youtube-nocookie.com/embed/ueA116hO_ho"' in page
+    approve('![A](https://example.org/a.png) ![B](http://other.example/b)')
+    page = build(read_docs(root,True))[f'w/{doc.stem}/index.html'].decode()
+    assert page.count('<img class="external"') == 2 and 'alt="A"' in page
+    for body in ['![a](file:///tmp/a)', '![a](image.jpg)','C:\\secret','C:\\Users\\me','0.0.0.0','10.0.0.1']:
         approve(body)
         rejected(lambda:build(read_docs(root,True)))
     # 프로젝트 폴더 경로와 자기 컴퓨터 주소는 공개해도 된다.
