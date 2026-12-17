@@ -24,7 +24,7 @@ const code = require('fs').readFileSync(0,'utf8');
     await page.goto(base);
     await page.locator('input').fill(code);
     await page.locator('button').click();
-    await page.locator('.domains').waitFor();
+    await page.locator('.shortcuts').waitFor();
     await fit();
     const search = page.locator('input');
     await search.fill('hyperlink');

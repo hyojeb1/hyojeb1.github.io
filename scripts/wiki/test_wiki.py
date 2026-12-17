@@ -29,8 +29,11 @@ with TemporaryDirectory() as temp:
     text = '\n'.join(files)+'\n'+'\n'.join(x.decode() for x in files.values())
     assert all(x not in text for x in ['PRIVATE_TOKEN','비공개','<script>alert'])
     graph = files['graph/index.html'].decode()
-    assert graph.count('data-pair=') == 1 and graph.count('data-id=') == 2
-    assert '비공개' not in graph and 'all/' in files['index.html'].decode()
+    assert '<main id="main"></main>' in graph and '<script' not in graph
+    home = files['index.html'].decode().split('<main id="main">')[1].split('</main>')[0]
+    assert home.count('type="search"') == 1
+    assert re.findall('href="([^"]+)"',home) == ['all/', 'graph/']
+    assert 'graph.js' not in files and 'projects' not in home
     assert '공개 (1.0)' in files['all/index.html'].decode()
     assert '>표시</a>' in text and '[[예시]]' in text
     sample = ('## 개요 (1.0)\n\n[[공개 (1.0)#개요 (1.0)|읽기]]\n\n'
@@ -156,4 +159,3 @@ for files in [build(demo()),build(read_docs(Path(sys.argv[1])),True)]:
             if frag: assert 'id="'+html.escape(unquote(frag))+'"' in files[path].decode(),frag
             count += 1
     print(len(files)-3,'pages',count,'links')
-

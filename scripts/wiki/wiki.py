@@ -222,15 +222,17 @@ def page(title, main, private, depth=0, site=None, landing=False):
     icon = prefix+'../assets/profile_icon.png' if site else 'data:,'
     mode = '개인' if private else '공개'
     logout = '<form method="post" action="'+prefix+'logout"><button>로그아웃</button></form>' if private else ''
+    bar = logout if landing else f'''<header class="bar"><nav><a class="brand" href="{prefix}"><b>W</b>위키</a><span class="mode">{mode}</span>
+{SEARCH}{logout}</nav></header>'''
+    bottom = '' if landing else f'<footer class="foot"><a href="{prefix}all/">전체 문서</a><a href="#">맨 위로</a></footer>'
+    script = f'<script defer src="{prefix}search.js"></script>' if main else ''
     return f'''<!doctype html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="same-origin"><link rel="icon" href="{icon}">
 <title>{e(title)} · 위키</title>{blog}<link rel="stylesheet" href="{prefix}wiki.css">
-<script defer src="{prefix}search.js"></script></head><body data-root="{prefix}">
+{script}</head><body data-root="{prefix}">
 <a class="skip" href="#main">본문으로</a>{head}
-<header class="bar"><nav><a class="brand" href="{prefix}"><b>W</b>위키</a><span class="mode">{mode}</span>
-{SEARCH if not landing else ""}{logout}</nav></header>
-<main id="main">{main}</main><footer class="foot"><a href="{prefix}all/">전체 문서</a><a href="#">맨 위로</a></footer>{foot}</body></html>'''
+{bar}<main id="main">{main}</main>{bottom}{foot}</body></html>'''
 
 YOUTUBE = r'https://www\.youtube\.com/watch\?v=([a-zA-Z0-9_-]{11})'
 
@@ -276,7 +278,7 @@ def build(docs, private=False, site=None):
             html += '<p class="meta"><a href="../../a/">그림 출처</a></p>'
         aside = f'<aside><details open><summary>목차</summary>{toc}</details></aside>' if toc else ''
         related = f'<section><h2>이 문서를 링크한 문서 ({len(backlinks[title])})</h2><ul>{refs}</ul></section>' if refs else ''
-        main = f'''<div class="layout"><article><div class="meta"><a href="../../all/#d-{quote(d.domain)}">{e(d.domain)}</a> · {e(d.kind)}{date} · <a href="../../graph/?doc={quote(title,safe='')}">주변 문서 보기</a></div>
+        main = f'''<div class="layout"><article><div class="meta"><a href="../../all/#d-{quote(d.domain)}">{e(d.domain)}</a> · {e(d.kind)}{date}</div>
 <h1>{e(title)}</h1>{html}{related}</article>{aside}</div>'''
         files[f'w/{title}/index.html'] = page(title,main,private,2,site).encode()
     menu = sections = ''
@@ -287,11 +289,13 @@ def build(docs, private=False, site=None):
         sections += f'<section id="d-{e(domain)}"><h2>{e(domain)} <small>{len(titles)}</small></h2><ul class="list">{items}</ul></section>'
     home = f'<div class="meta">문서 {len(docs)}개 · 도메인 {len(groups)}개</div><h1>전체 문서</h1><nav class="domains">{menu}</nav>{sections}'
     files['all/index.html'] = page('전체 문서',home,private,1,site).encode()
-    from landing import overview
-    front, graph = overview(docs,groups,backlinks,url,SEARCH)
+    front = f'''<div class="wiki-start">{SEARCH}
+<nav class="shortcuts" aria-label="위키 탐색">
+<a href="all/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6l2 3h8v13H4zM8 12h8m-8 4h6"/></svg>전체 문서 보기</a>
+<a href="graph/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m9 10 6-4m-6 8 6 4"/></svg>문서 연결도</a>
+</nav></div>'''
     files['index.html'] = page('위키 홈',front,private,site=site,landing=True).encode()
-    files['graph/index.html'] = page('문서 그래프',graph,private,1,site).encode()
-    files['graph.js'] = (HERE/'graph.js').read_bytes()
+    files['graph/index.html'] = page('문서 연결도','',False,1,site,landing=True).encode()
     if credits:
         md = mistune.create_markdown(escape=True,plugins=['table','url'])
         body = ''.join(md(re.sub(r'\A\s*# [^\n]*\n','',t)) for _,t in sorted(credits.items()))

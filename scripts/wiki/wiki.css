@@ -68,46 +68,16 @@ main{padding-top:24px}
 iframe.youtube {display:block;width:100%;aspect-ratio:16/9;height:auto;border:0;border-radius:10px}
 img.external {max-width:100%;height:auto}
 
-.overview h2{font-size:21px;border:0;margin:38px 0 14px;padding:0}
-.wiki-hero,.columns,.projects,.overview .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
-.wiki-hero{align-items:center}
-.wiki-hero h1{font:700 clamp(38px,5vw,66px)/1.1 Georgia,serif;letter-spacing:-.05em;margin:0}
-.wiki-hero p,.projects p,#status{color:var(--soft);margin:14px 0;font-size:15px}
-.wiki-hero .search{width:100%;margin:24px 0 16px}
-.wiki-hero input{padding:15px 18px;background:white;box-shadow:0 4px 14px #24213d0b}
-.preview,.canvas{background:radial-gradient(#dcdce5 .8px,transparent 1px) 0 0/15px 15px,#fafafb;border:1px solid var(--line);border-radius:18px;padding:14px}
-.preview summary{font-size:14px}
-.preview>a{display:block;text-align:right;font-size:14px}
-.webmap{display:block;width:100%;overflow:visible}
-.webmap line{stroke:#a0a5b9;stroke-width:1.5}
-.webmap text{text-anchor:middle;font:12px sans-serif;fill:#252532;stroke:#fafafb;stroke-width:4px;paint-order:stroke}
-.webmap circle{stroke:white;stroke-width:2px}
-.webmap a:hover circle,.webmap .picked circle,.webmap a:focus circle{stroke:#242333;stroke-width:3px}
-.webmap .dim{opacity:.13}
-.overview .tiles,.projects{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.tiles a,.columns a{display:flex;gap:12px;align-items:center;color:inherit;padding:14px 18px;font-weight:600;border-radius:12px}
-.tiles i{width:10px;height:10px;border-radius:50%}
-.tiles small,.columns small{margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
-.projects section{padding:20px;border-radius:16px;background:#fff0ed}
-.projects section:nth-child(2){background:#efedff}
-.projects section:nth-child(3){background:#e4f5ef}
-.projects svg{float:right;width:29%;stroke:#262635;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;fill:white}
-.projects h3{margin:6px 0;font:700 24px Georgia,serif}
-.projects p{min-height:46px;word-break:keep-all}
-.projects a{display:block;clear:both;padding:4px 0;font-size:14px}
-.columns a{font-weight:400;border-bottom:1px solid var(--line);border-radius:0;padding-inline:0}
-.controls{display:flex;gap:8px;flex-wrap:wrap}
-.controls input{flex:1;min-width:150px}
-.controls select{font:inherit;border:1px solid var(--line);border-radius:8px;background:white}
-.canvas{overflow:auto;max-height:60vh;padding:0}
-.canvas svg{max-width:none}
-#neighbors{margin-top:20px}
-#neighbors a:first-child{background:#f6f2bb}
-@media(max-width:760px){
-.wiki-hero,.columns,.projects{grid-template-columns:1fr;gap:16px}
-.overview .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.tiles a{font-size:14px;padding:12px 10px;gap:6px}
-.projects svg{width:84px}
-.projects p{min-height:0}
-.controls input{flex-basis:100%;order:2}
-}
+
+.wiki-start{width:min(100%,600px);margin:clamp(48px,19vh,220px) auto 0}
+.wiki-start .search{width:100%}
+.wiki-start input{border-radius:32px;background:white;border:1px solid #dadce0;box-shadow:0 2px 9px #191b2412;padding:16px 22px 16px 50px}
+.wiki-start input:is(:hover,:focus){box-shadow:0 3px 15px #191b2420}
+.wiki-start .search:before,.wiki-start .search:after{content:"";position:absolute;pointer-events:none}
+.wiki-start .search:before{left:21px;top:calc(50% - 9px);border:2px solid #656871;border-radius:50%;width:11px;height:11px;box-sizing:content-box}
+.wiki-start .search:after{left:33px;top:calc(50% + 6px);width:7px;height:2px;background:#656871;transform:rotate(45deg)}
+.shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,160px));justify-content:center;gap:16px;margin-top:28px}
+.shortcuts a{display:grid;justify-items:center;gap:12px;color:inherit;font-size:15px;font-weight:600;padding:22px 4px;border:1px solid var(--line);border-radius:18px}
+.shortcuts a:hover{background:#fafaf7;text-decoration:none;border-color:#bdbdc1}
+.shortcuts svg{width:46px;height:46px;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;fill:none;background:#faf4b4;border-radius:50%;padding:11px}
+.shortcuts a+a svg{background:#e5eaff}
