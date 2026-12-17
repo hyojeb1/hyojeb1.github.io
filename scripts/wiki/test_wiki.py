@@ -28,6 +28,10 @@ with TemporaryDirectory() as temp:
     files = build(read_docs(root,True))
     text = '\n'.join(files)+'\n'+'\n'.join(x.decode() for x in files.values())
     assert all(x not in text for x in ['PRIVATE_TOKEN','비공개','<script>alert'])
+    graph = files['graph/index.html'].decode()
+    assert graph.count('data-pair=') == 1 and graph.count('data-id=') == 2
+    assert '비공개' not in graph and 'all/' in files['index.html'].decode()
+    assert '공개 (1.0)' in files['all/index.html'].decode()
     assert '>표시</a>' in text and '[[예시]]' in text
     sample = ('## 개요 (1.0)\n\n[[공개 (1.0)#개요 (1.0)|읽기]]\n\n'
               '|문서|항목|설명|\n|---|---|---|\n|[[이웃#D.O.G.\\|D.O.G.]]|[[#개요 (1.0)]]|예시|')
@@ -146,7 +150,7 @@ for files in [build(demo()),build(read_docs(Path(sys.argv[1])),True)]:
         for link in re.findall(r'(?:href|src)="([^"]+)"',body.decode()):
             if link.startswith(('data:', 'http:', 'https:')): continue
             path,_,frag = urljoin('/'+name,link).partition('#')
-            path = unquote(path[1:])
+            path = unquote(path[1:].split('?',1)[0])
             if not path or path.endswith('/'): path += 'index.html'
             assert path in files,path
             if frag: assert 'id="'+html.escape(unquote(frag))+'"' in files[path].decode(),frag

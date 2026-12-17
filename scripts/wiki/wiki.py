@@ -211,7 +211,11 @@ def mermaid_svgs(sources):
             path[key].write_text(svg,'utf8')
     return {key:p.read_text('utf8') for key,p in path.items()}
 
-def page(title, main, private, depth=0, site=None):
+SEARCH = '''<div class="search"><input type="search" aria-label="위키 검색" placeholder="문서, 용어, 본문 검색" autocomplete="off">
+<div hidden id="results" aria-live="polite"></div></div>'''
+
+
+def page(title, main, private, depth=0, site=None, landing=False):
     prefix = '../'*depth or './'
     head, foot = site or ('','')
     blog = f'<link rel="stylesheet" href="{prefix}../style.css">' if site else ''
@@ -225,9 +229,8 @@ def page(title, main, private, depth=0, site=None):
 <script defer src="{prefix}search.js"></script></head><body data-root="{prefix}">
 <a class="skip" href="#main">본문으로</a>{head}
 <header class="bar"><nav><a class="brand" href="{prefix}"><b>W</b>위키</a><span class="mode">{mode}</span>
-<div class="search"><input type="search" aria-label="위키 검색" placeholder="문서, 용어, 본문 검색" autocomplete="off">
-<div hidden id="results" aria-live="polite"></div></div>{logout}</nav></header>
-<main id="main">{main}</main><footer class="foot"><a href="{prefix}">전체 문서</a><a href="#">맨 위로</a></footer>{foot}</body></html>'''
+{SEARCH if not landing else ""}{logout}</nav></header>
+<main id="main">{main}</main><footer class="foot"><a href="{prefix}all/">전체 문서</a><a href="#">맨 위로</a></footer>{foot}</body></html>'''
 
 YOUTUBE = r'https://www\.youtube\.com/watch\?v=([a-zA-Z0-9_-]{11})'
 
@@ -273,17 +276,22 @@ def build(docs, private=False, site=None):
             html += '<p class="meta"><a href="../../a/">그림 출처</a></p>'
         aside = f'<aside><details open><summary>목차</summary>{toc}</details></aside>' if toc else ''
         related = f'<section><h2>이 문서를 링크한 문서 ({len(backlinks[title])})</h2><ul>{refs}</ul></section>' if refs else ''
-        main = f'''<div class="layout"><article><div class="meta"><a href="../../#d-{quote(d.domain)}">{e(d.domain)}</a> · {e(d.kind)}{date}</div>
+        main = f'''<div class="layout"><article><div class="meta"><a href="../../all/#d-{quote(d.domain)}">{e(d.domain)}</a> · {e(d.kind)}{date} · <a href="../../graph/?doc={quote(title,safe='')}">주변 문서 보기</a></div>
 <h1>{e(title)}</h1>{html}{related}</article>{aside}</div>'''
         files[f'w/{title}/index.html'] = page(title,main,private,2,site).encode()
     menu = sections = ''
     for domain,titles in sorted(groups.items()):
         menu += f'<a href="#d-{quote(domain)}">{e(domain)} <small>{len(titles)}</small></a>'
-        items = ''.join(f'<li><a href="{url(t)}"><small>{e(docs[t].kind)}</small>{e(t)}</a></li>'
+        items = ''.join(f'<li><a href="../{url(t)}"><small>{e(docs[t].kind)}</small>{e(t)}</a></li>'
                         for t in sorted(titles,key=lambda t:docs[t].kind))
         sections += f'<section id="d-{e(domain)}"><h2>{e(domain)} <small>{len(titles)}</small></h2><ul class="list">{items}</ul></section>'
     home = f'<div class="meta">문서 {len(docs)}개 · 도메인 {len(groups)}개</div><h1>전체 문서</h1><nav class="domains">{menu}</nav>{sections}'
-    files['index.html'] = page('전체 문서',home,private,site=site).encode()
+    files['all/index.html'] = page('전체 문서',home,private,1,site).encode()
+    from landing import overview
+    front, graph = overview(docs,groups,backlinks,url,SEARCH)
+    files['index.html'] = page('위키 홈',front,private,site=site,landing=True).encode()
+    files['graph/index.html'] = page('문서 그래프',graph,private,1,site).encode()
+    files['graph.js'] = (HERE/'graph.js').read_bytes()
     if credits:
         md = mistune.create_markdown(escape=True,plugins=['table','url'])
         body = ''.join(md(re.sub(r'\A\s*# [^\n]*\n','',t)) for _,t in sorted(credits.items()))
