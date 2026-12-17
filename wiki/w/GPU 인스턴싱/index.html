@@ -19,11 +19,11 @@
 </ul>
 </div>
 <h2 id="1. 개요">1. 개요</h2>
-<p>GPU 인스턴싱은 같은 메시와 머티리얼을 쓰는 게임 오브젝트 여럿을 드로 콜 하나로 그리는 Unity의 드로 콜 최적화다<sup class="footnote-ref" id="fnref-1"><a href="#fn-1">1</a></sup>. 나무, 덤불처럼 장면에 여러 번 나오는 것을 그릴 때 빨라질 수 있다<sup class="footnote-ref" id="fnref-1"><a href="#fn-1">1</a></sup><sup class="footnote-ref" id="fnref-2"><a href="#fn-2">2</a></sup>.</p>
+<p>GPU 인스턴싱은 같은 메시와 머티리얼을 쓰는 게임 오브젝트 여럿을 드로 콜 하나로 그리는 Unity의 드로 콜 최적화다<sup class="footnote-ref" id="fnref-1"><a href="#fn-1">1</a></sup>. 나무, 덤불처럼 여러 번 나오는 것을 그릴 때 빨라질 수 있다<sup class="footnote-ref" id="fnref-1"><a href="#fn-1">1</a></sup><sup class="footnote-ref" id="fnref-2"><a href="#fn-2">2</a></sup>.</p>
 <h2 id="2. 상세">2. 상세</h2>
 <h3 id="2.1 이득과 비용">2.1 이득과 비용</h3>
 <ul>
-<li>드로 콜마다 속성을 여러 메모리에서 모아 올리므로 오버헤드가 이득보다 클 수 있다. 이득은 플랫폼과 GPU에 따라 다르고, 데스크톱보다 모바일에서 크다<sup class="footnote-ref" id="fnref-2"><a href="#fn-2">2</a></sup>.</li>
+<li>오버헤드가 이득보다 클 수 있고, 이득은 모바일에서 더 크다<sup class="footnote-ref" id="fnref-2"><a href="#fn-2">2</a></sup>.</li>
 </ul>
 <h3 id="2.2 렌더 파이프라인별 제약">2.2 렌더 파이프라인별 제약</h3>
 <table>
@@ -36,7 +36,7 @@
 <tbody>
 <tr>
   <td>URP, HDRP</td>
-  <td>커스텀 셰이더는 <a href="../../w/SRP%20Batcher/">SRP Batcher</a>를 끄거나 셰이더를 SRP Batcher 비호환으로 만들어야 된다<sup class="footnote-ref" id="fnref-3"><a href="#fn-3">3</a></sup></td>
+  <td>커스텀 셰이더는 <a href="../../w/SRP%20Batcher/">SRP Batcher</a>를 끄거나 셰이더를 비호환으로 만들어야 된다<sup class="footnote-ref" id="fnref-3"><a href="#fn-3">3</a></sup></td>
 </tr>
 <tr>
   <td>Built-in Render Pipeline</td>
@@ -56,57 +56,62 @@
 <tbody>
 <tr>
   <td>메시</td>
-  <td>'Mesh Renderer', <code>Graphics.RenderMeshInstanced</code>처럼 스크립트로 그리는 메시</td>
+  <td>'Mesh Renderer', 스크립트로 그리는 메시</td>
   <td>'Skinned Mesh Renderer'<sup class="footnote-ref" id="fnref-4"><a href="#fn-4">4</a></sup></td>
 </tr>
 <tr>
   <td>셰이더</td>
-  <td>'Enable GPU Instancing' 속성이 있는 기본 제공 머티리얼 대부분, URP·HDRP의 Shader Graph 머티리얼<sup class="footnote-ref" id="fnref-4"><a href="#fn-4">4</a></sup></td>
+  <td>기본 제공 머티리얼 대부분, URP·HDRP의 Shader Graph 머티리얼<sup class="footnote-ref" id="fnref-4"><a href="#fn-4">4</a></sup></td>
   <td>-</td>
 </tr>
 </tbody>
 </table>
+<h3 id="2.4 URP 권장">2.4 URP 권장</h3>
+<p>매뉴얼은 URP에서 SRP Batcher와 GPU Resident Drawer(GPU 하드웨어 인스턴싱)를 켜고, 머티리얼의 'GPU Instancing' 체크는 셰이더 변형이 늘지 않게 끄라고 권한다<sup class="footnote-ref" id="fnref-5"><a href="#fn-5">5</a></sup>. 모두 켜면 호환 셰이더의 동적 메시는 SRP Batcher로, 나머지 호환 메시는 GPU 인스턴싱으로 그린다<sup class="footnote-ref" id="fnref-6"><a href="#fn-6">6</a></sup>. 드로 콜 수는 'Frame Debugger' 등으로 잰다<sup class="footnote-ref" id="fnref-7"><a href="#fn-7">7</a></sup>.</p>
 <h2 id="3. 내 프로젝트에서">3. 내 프로젝트에서</h2>
-<p>Only_Won(Unity 6000.7)의 사례다.</p>
 <ul>
-<li>새 3D 아트 RailPass 씬에 지형 150개와 선로 30개를 배치했다. 새 아트 메시는 82종 276개, 머티리얼은 URP Lit이다<sup class="footnote-ref" id="fnref-5"><a href="#fn-5">5</a></sup>.</li>
-<li>GPU 인스턴싱은 아직 적용하지 않았다. URP는 호환 오브젝트에 SRP Batcher를 우선 적용하므로, 'Frame Debugger'로 먼저 측정한 뒤 반복 지형과 선로부터 효과를 비교한다<sup class="footnote-ref" id="fnref-5"><a href="#fn-5">5</a></sup>.</li>
-<li>선택지는 셋이다<sup class="footnote-ref" id="fnref-5"><a href="#fn-5">5</a></sup>.</li>
+<li>Only_Won의 RailPass 씬에 지형 150개와 선로 30개를 배치했다. 메시는 82종 276개다<sup class="footnote-ref" id="fnref-8"><a href="#fn-8">8</a></sup>.</li>
+<li>머티리얼은 URP Lit인 공유 머티리얼 <code>Enamel.mat</code> 하나다<sup class="footnote-ref" id="fnref-8"><a href="#fn-8">8</a></sup>.</li>
+<li>GPU 인스턴싱은 아직 넣지 않았다. t44는 SRP Batcher를 둔 채 'Frame Debugger'로 먼저 재자고 했다<sup class="footnote-ref" id="fnref-8"><a href="#fn-8">8</a></sup>. 2.4의 권장과 맞는다<sup class="footnote-ref" id="fnref-5"><a href="#fn-5">5</a></sup>.</li>
 </ul>
 <table>
 <thead>
 <tr>
-  <th>선택지</th>
+  <th>선택지<sup class="footnote-ref" id="fnref-8"><a href="#fn-8">8</a></sup></th>
+  <th>적용 방식</th>
   <th>비고</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-  <td>URP 호환 셰이더와 SRP Batcher 유지</td>
+  <td>SRP Batcher 유지</td>
+  <td>지금 그대로</td>
   <td>새 작업 없음</td>
 </tr>
 <tr>
-  <td>반복 지형에 GPU 인스턴싱</td>
-  <td>지형·선로부터 비교</td>
+  <td>지형·선로에 GPU 인스턴싱</td>
+  <td>머티리얼의 'GPU Instancing' 체크</td>
+  <td>URP 권장은 끔<sup class="footnote-ref" id="fnref-5"><a href="#fn-5">5</a></sup></td>
 </tr>
 <tr>
-  <td><code>Graphics.RenderMeshInstanced</code> 직접 호출</td>
+  <td>GPU 인스턴싱 직접 호출</td>
+  <td>스크립트에서 <code>Graphics.RenderMeshInstanced</code></td>
   <td>복잡도 높음</td>
 </tr>
 </tbody>
 </table>
 <h2 id="4. 헷갈리는 말">4. 헷갈리는 말</h2>
 <ul>
-<li><a href="../../w/SRP%20Batcher/">SRP Batcher</a>: 드로 콜 수는 그대로 두고 드로 콜 사이의 렌더 상태 변경을 줄인다<sup class="footnote-ref" id="fnref-6"><a href="#fn-6">6</a></sup>.</li>
+<li><a href="../../w/SRP%20Batcher/">SRP Batcher</a>: 드로 콜 수는 그대로 두고 그 사이의 렌더 상태 변경을 줄인다<sup class="footnote-ref" id="fnref-9"><a href="#fn-9">9</a></sup>.</li>
 </ul>
 <h2 id="5. 복습 질문">5. 복습 질문</h2>
 <ol>
 <li>URP에서 커스텀 셰이더로 GPU 인스턴싱을 쓰려면 무엇을 해야 하나?</li>
 </ol>
-<details class="callout"><summary>답</summary><p>SRP Batcher를 끄거나, 셰이더를 SRP Batcher 비호환으로 만든다.</p>
+<details class="callout"><summary>답</summary><p>SRP Batcher를 끄거나 셰이더를 비호환으로 만든다.</p>
 </details>
 <ol start="2">
-<li>'Skinned Mesh Renderer'로 그리는 오브젝트에 GPU 인스턴싱을 쓸 수 있나?</li>
+<li>'Skinned Mesh Renderer'에 GPU 인스턴싱을 쓸 수 있나?</li>
 </ol>
 <details class="callout"><summary>답</summary><p>없다. 'Mesh Renderer'와 스크립트로 그리는 메시만 된다.</p>
 </details>
@@ -119,10 +124,13 @@
 <li id="fn-2"><p>같은 문서 — 'the performance overhead might outweigh the benefits. The performance benefits are better on mobile platforms than on desktop platforms.'<a href="#fnref-2" class="footnote">&#8617;</a></p></li>
 <li id="fn-3"><p>같은 문서의 'Render pipeline compatibility' 절.<a href="#fnref-3" class="footnote">&#8617;</a></p></li>
 <li id="fn-4"><p>같은 문서의 'Shader and mesh compatibility' 절 — 'Skinned Mesh Renderer components are not supported.'<a href="#fnref-4" class="footnote">&#8617;</a></p></li>
-<li id="fn-5"><p>Only_Won 오케스트레이터 t44의 보고, 2026-12-16. 원본 아님.<a href="#fnref-5" class="footnote">&#8617;</a></p></li>
-<li id="fn-6"><p><a rel="noreferrer" href="https://docs.unity.com/en-us/engine/6000.7/manual/analysis/graphics-performance-profiling/in-urp/reduce-draw-calls-urp/srpbatcher/srpbatcher">Unity 매뉴얼 'Scriptable Render Pipeline Batcher'</a> (Unity 6.7) — 'Instead, the SRP Batcher reduces render-state changes between draw calls.'<a href="#fnref-6" class="footnote">&#8617;</a></p></li>
+<li id="fn-5"><p><a rel="noreferrer" href="https://docs.unity.com/en-us/engine/6000.7/manual/analysis/graphics-performance-profiling/reduce-draw-calls/optimizing-draw-calls-choose-method">Unity 매뉴얼 'Choose a method for optimizing draw calls'</a> (Unity 6.7)의 'Choose optimization methods' 표 — 'GPU Instancing checkbox in materials', 'Disable, to avoid extra shader variants.'<a href="#fnref-5" class="footnote">&#8617;</a></p></li>
+<li id="fn-6"><p>같은 문서의 'Use multiple optimization methods' 절 — 'Remaining meshes with a compatible shader: uses GPU Instancing.'<a href="#fnref-6" class="footnote">&#8617;</a></p></li>
+<li id="fn-7"><p>같은 문서의 'Check the number of draw calls' 절. 'Rendering Statistics', 'Profiler', 'Frame Debugger' 셋을 든다.<a href="#fnref-7" class="footnote">&#8617;</a></p></li>
+<li id="fn-8"><p>Only_Won 오케스트레이터 t44의 보고, 2026-12-16. 원본 아님.<a href="#fnref-8" class="footnote">&#8617;</a></p></li>
+<li id="fn-9"><p><a rel="noreferrer" href="https://docs.unity.com/en-us/engine/6000.7/manual/analysis/graphics-performance-profiling/in-urp/reduce-draw-calls-urp/srpbatcher/srpbatcher">Unity 매뉴얼 'Scriptable Render Pipeline Batcher'</a> (Unity 6.7) — 'Instead, the SRP Batcher reduces render-state changes between draw calls.'<a href="#fnref-9" class="footnote">&#8617;</a></p></li>
 </ol>
 </section>
-<section><h2>이 문서를 링크한 문서 (1)</h2><ul><li><a href="../../w/SRP%20Batcher/">SRP Batcher</a></li></ul></section></article><aside><details open><summary>목차</summary><a class="l2" href="#1.%20%EA%B0%9C%EC%9A%94">1. 개요</a><a class="l2" href="#2.%20%EC%83%81%EC%84%B8">2. 상세</a><a class="l3" href="#2.1%20%EC%9D%B4%EB%93%9D%EA%B3%BC%20%EB%B9%84%EC%9A%A9">2.1 이득과 비용</a><a class="l3" href="#2.2%20%EB%A0%8C%EB%8D%94%20%ED%8C%8C%EC%9D%B4%ED%94%84%EB%9D%BC%EC%9D%B8%EB%B3%84%20%EC%A0%9C%EC%95%BD">2.2 렌더 파이프라인별 제약</a><a class="l3" href="#2.3%20%EB%90%98%EB%8A%94%20%EA%B2%83%EA%B3%BC%20%EC%95%88%20%EB%90%98%EB%8A%94%20%EA%B2%83">2.3 되는 것과 안 되는 것</a><a class="l2" href="#3.%20%EB%82%B4%20%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%EC%97%90%EC%84%9C">3. 내 프로젝트에서</a><a class="l2" href="#4.%20%ED%97%B7%EA%B0%88%EB%A6%AC%EB%8A%94%20%EB%A7%90">4. 헷갈리는 말</a><a class="l2" href="#5.%20%EB%B3%B5%EC%8A%B5%20%EC%A7%88%EB%AC%B8">5. 복습 질문</a><a class="l2" href="#6.%20%EB%82%B4%20%EB%A7%90">6. 내 말</a><a class="l2" href="#%EA%B0%81%EC%A3%BC">각주</a></details></aside></div></main><footer class="foot"><a href="../../">전체 문서</a><a href="#">맨 위로</a></footer><footer class="site-footer" id="contact">
+<section><h2>이 문서를 링크한 문서 (1)</h2><ul><li><a href="../../w/SRP%20Batcher/">SRP Batcher</a></li></ul></section></article><aside><details open><summary>목차</summary><a class="l2" href="#1.%20%EA%B0%9C%EC%9A%94">1. 개요</a><a class="l2" href="#2.%20%EC%83%81%EC%84%B8">2. 상세</a><a class="l3" href="#2.1%20%EC%9D%B4%EB%93%9D%EA%B3%BC%20%EB%B9%84%EC%9A%A9">2.1 이득과 비용</a><a class="l3" href="#2.2%20%EB%A0%8C%EB%8D%94%20%ED%8C%8C%EC%9D%B4%ED%94%84%EB%9D%BC%EC%9D%B8%EB%B3%84%20%EC%A0%9C%EC%95%BD">2.2 렌더 파이프라인별 제약</a><a class="l3" href="#2.3%20%EB%90%98%EB%8A%94%20%EA%B2%83%EA%B3%BC%20%EC%95%88%20%EB%90%98%EB%8A%94%20%EA%B2%83">2.3 되는 것과 안 되는 것</a><a class="l3" href="#2.4%20URP%20%EA%B6%8C%EC%9E%A5">2.4 URP 권장</a><a class="l2" href="#3.%20%EB%82%B4%20%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%EC%97%90%EC%84%9C">3. 내 프로젝트에서</a><a class="l2" href="#4.%20%ED%97%B7%EA%B0%88%EB%A6%AC%EB%8A%94%20%EB%A7%90">4. 헷갈리는 말</a><a class="l2" href="#5.%20%EB%B3%B5%EC%8A%B5%20%EC%A7%88%EB%AC%B8">5. 복습 질문</a><a class="l2" href="#6.%20%EB%82%B4%20%EB%A7%90">6. 내 말</a><a class="l2" href="#%EA%B0%81%EC%A3%BC">각주</a></details></aside></div></main><footer class="foot"><a href="../../">전체 문서</a><a href="#">맨 위로</a></footer><footer class="site-footer" id="contact">
       <p class="links"><a href="mailto:gywpjang@naver.com">gywpjang@naver.com</a><a href="https://github.com/hyojeb1" rel="noreferrer noopener">GitHub</a></p>
     </footer></body></html>

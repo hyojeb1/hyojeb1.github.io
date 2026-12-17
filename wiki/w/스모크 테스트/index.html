@@ -1,0 +1,88 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="same-origin"><link rel="icon" href="../../../assets/profile_icon.png">
+<title>스모크 테스트 · 위키</title><link rel="stylesheet" href="../../../style.css"><link rel="stylesheet" href="../../wiki.css">
+<script defer src="../../search.js"></script></head><body data-root="../../">
+<a class="skip" href="#main">본문으로</a><header class="site-header">
+      <a class="wordmark" href="/"><img src="/assets/profile_icon.png" alt="" aria-hidden="true" />장효제</a>
+      <nav class="nav" aria-label="주요 콘텐츠"><a href="/portfolio/">포트폴리오</a><a href="/travel/">여행</a><a href="/tool/">도구</a><a href="/wiki/" aria-current="page">위키</a></nav>
+    </header>
+<header class="bar"><nav><a class="brand" href="../../"><b>W</b>위키</a><span class="mode">공개</span>
+<div class="search"><input type="search" aria-label="위키 검색" placeholder="문서, 용어, 본문 검색" autocomplete="off">
+<div hidden id="results" aria-live="polite"></div></div></nav></header>
+<main id="main"><div class="layout"><article><div class="meta"><a href="../../#d-%EC%86%8C%ED%94%84%ED%8A%B8%EC%9B%A8%EC%96%B4%20%EC%84%A4%EA%B3%84">소프트웨어 설계</a> · 개념 · 수집일 2026-12-17</div>
+<h1>스모크 테스트</h1><div class="callout" role="note"><p class="callout-title">스모크 테스트</p><ul>
+<li>정의: 더 자세한 테스트를 할 가치가 있는지 가리려고, 가장 중요한 기능만 빠르게 확인하는 예비 테스트. 출시를 막을 만큼 심각한 단순한 결함을 찾는다.</li>
+<li>별칭: 'smoke testing', 'smoke test', '스모크'</li>
+<li>도메인: 소프트웨어 설계</li>
+<li>확인: 대기</li>
+</ul>
+</div>
+<h2 id="1. 개요">1. 개요</h2>
+<p>스모크 테스트(smoke testing)는 더 자세한 테스트를 할 가치가 있는지 가리려고, 가장 중요한 기능만 빠르게 확인하는 예비 테스트다<sup class="footnote-ref" id="fnref-1"><a href="#fn-1">1</a></sup>. 프로그램이 너무 망가져서 당장 더 테스트할 필요가 없는지를 먼저 본다<sup class="footnote-ref" id="fnref-2"><a href="#fn-2">2</a></sup>.</p>
+<h2 id="2. 상세">2. 상세</h2>
+<h3 id="2.1 무엇을 묻나">2.1 무엇을 묻나</h3>
+<ul>
+<li>프로그램이 실행되나, 화면이 열리나, 주요 버튼을 누르면 무언가 일어나나 같은 기본 질문을 던진다<sup class="footnote-ref" id="fnref-2"><a href="#fn-2">2</a></sup>.</li>
+<li>새 빌드가 나올 때마다 돌려, 테스트 팀에 넘길 만큼 테스트할 수 있는 빌드인지 확인하기도 한다<sup class="footnote-ref" id="fnref-1"><a href="#fn-1">1</a></sup>.</li>
+<li>빨리 끝나므로 더 넓은 테스트 묶음보다 결과를 일찍 얻는다<sup class="footnote-ref" id="fnref-3"><a href="#fn-3">3</a></sup>.</li>
+</ul>
+<h3 id="2.2 방식">2.2 방식</h3>
+<table>
+<thead>
+<tr>
+  <th>구분</th>
+  <th>내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>수행</td>
+  <td>손으로 하거나 자동 도구로 한다. 자동이면 빌드를 만드는 과정이 테스트를 시작하는 경우가 많다<sup class="footnote-ref" id="fnref-4"><a href="#fn-4">4</a></sup></td>
+</tr>
+<tr>
+  <td>종류</td>
+  <td>프로그램 전체에 여러 입력을 넣는 기능 테스트일 수도, 함수 하나를 보는 단위 테스트일 수도 있다<sup class="footnote-ref" id="fnref-4"><a href="#fn-4">4</a></sup></td>
+</tr>
+</tbody>
+</table>
+<h3 id="2.3 이름의 유래">2.3 이름의 유래</h3>
+<p>전자 하드웨어 시험에서 왔다는 설명이 있다. 새 기판에 전원을 넣어 연기가 나면 전원을 끄고, 더 시험할 필요가 없다는 것이다<sup class="footnote-ref" id="fnref-5"><a href="#fn-5">5</a></sup>. 닫힌 배관에 연기를 넣어 새는 곳을 찾는 기계 기법에서 왔다는 설명도 있다<sup class="footnote-ref" id="fnref-5"><a href="#fn-5">5</a></sup>.</p>
+<h2 id="3. 내 프로젝트에서">3. 내 프로젝트에서</h2>
+<p>Only_Won의 헤드리스 스모크 테스트는 <a href="../../w/%EB%B0%B0%EC%B9%98%20%EB%AA%A8%EB%93%9C/">배치 모드(batch mode)</a>로 게임을 한 번 돌리고, 로그에 찍힌 CREW, TRAIN, RESULT 점검 결과로 확인한다<sup class="footnote-ref" id="fnref-6"><a href="#fn-6">6</a></sup>. CREW 점검은 애니메이터 상태 6개, 판정용 트리거 크기, 캐릭터 몸 콜라이더가 꺼졌는지를 본다<sup class="footnote-ref" id="fnref-6"><a href="#fn-6">6</a></sup>.</p>
+<ul>
+<li>화면을 보지 않으므로 아트 작업 뒤에는 육안 검수가 따로 필요하다<sup class="footnote-ref" id="fnref-6"><a href="#fn-6">6</a></sup>.</li>
+</ul>
+<h2 id="4. 헷갈리는 말">4. 헷갈리는 말</h2>
+<ul>
+<li><a href="../../w/%EB%B0%B0%EC%B9%98%20%EB%AA%A8%EB%93%9C/">배치 모드</a>: Unity를 사람의 개입 없이 실행하는 방식이다. 스모크 테스트는 무엇을 확인하느냐(검사 목적)를 가리키는 말이라, 배치 모드로 돌릴 수도 손으로 할 수도 있다<sup class="footnote-ref" id="fnref-4"><a href="#fn-4">4</a></sup>.</li>
+<li>EditMode 테스트: Only_Won의 스모크 테스트는 EditMode 테스트 13개<sup class="footnote-ref" id="fnref-6"><a href="#fn-6">6</a></sup>의 일부가 아니다. 테스트는 에디터를 배치 모드로 열어 <code>-runTests</code>로 돌리고, 스모크 테스트는 빌드된 실행 파일 <code>Only_Won.exe</code>를 <code>-wonSmoke</code> 인자로 따로 돌린다<sup class="footnote-ref" id="fnref-7"><a href="#fn-7">7</a></sup>.</li>
+</ul>
+<h2 id="5. 복습 질문">5. 복습 질문</h2>
+<ol>
+<li>스모크 테스트가 통과하면 프로그램이 제대로 동작한다고 볼 수 있나?</li>
+</ol>
+<details class="callout"><summary>답</summary><p>아니다. 가장 중요한 기능이 돌아가 더 자세한 테스트를 할 가치가 있다는 뜻일 뿐이다.</p>
+</details>
+<ol start="2">
+<li>Only_Won의 헤드리스 스모크 테스트가 통과해도 아트 작업 뒤에 따로 해야 하는 일은?</li>
+</ol>
+<details class="callout"><summary>답</summary><p>육안 검수. 헤드리스 스모크 테스트는 화면을 보지 않는다.</p>
+</details>
+<h2 id="6. 내 말">6. 내 말</h2>
+<p>(사용자가 쓴다)</p>
+<h2 id="각주">각주</h2>
+<section class="footnotes">
+<ol>
+<li id="fn-1"><p><a rel="noreferrer" href="https://en.wikipedia.org/wiki/Smoke_testing_(software)">위키백과 'Smoke testing (software)'</a> — 'preliminary testing or sanity testing to reveal simple failures severe enough to, for example, reject a prospective software release', 'a set of tests run on each new build of a product to verify that the build is testable'<a href="#fnref-1" class="footnote">&#8617;</a></p></li>
+<li id="fn-2"><p>같은 문서 — '&quot;does the program run?&quot;, &quot;does the user interface open?&quot;, or &quot;does clicking the main button do anything?&quot;'<a href="#fnref-2" class="footnote">&#8617;</a></p></li>
+<li id="fn-3"><p>같은 문서 — 'Smoke tests frequently run quickly'<a href="#fnref-3" class="footnote">&#8617;</a></p></li>
+<li id="fn-4"><p>같은 문서. 이 문단의 일부에는 원문에도 'citation needed' 표시가 있다.<a href="#fnref-4" class="footnote">&#8617;</a></p></li>
+<li id="fn-5"><p>같은 문서의 'Etymology' 절 — 'If you see smoke coming from the board, turn off the power. You don't have to do any more testing.'<a href="#fnref-5" class="footnote">&#8617;</a></p></li>
+<li id="fn-6"><p>Only_Won 오케스트레이터 t44의 보고, 2026-12-17. 원본 아님.<a href="#fnref-6" class="footnote">&#8617;</a></p></li>
+<li id="fn-7"><p>Only_Won 저장소의 AGENTS.md(2026-12-17 확인). 원본 아님. 테스트 명령 <code>Unity.exe -batchmode -projectPath 1_Game -runTests -testPlatform EditMode ...</code>, 스모크 테스트 명령 <code>9_Build/Only_Won.exe -batchmode -nographics -wonSmoke -logFile 9_Build/Logs/smoke.log</code>.<a href="#fnref-7" class="footnote">&#8617;</a></p></li>
+</ol>
+</section>
+<section><h2>이 문서를 링크한 문서 (1)</h2><ul><li><a href="../../w/%EB%B0%B0%EC%B9%98%20%EB%AA%A8%EB%93%9C/">배치 모드</a></li></ul></section></article><aside><details open><summary>목차</summary><a class="l2" href="#1.%20%EA%B0%9C%EC%9A%94">1. 개요</a><a class="l2" href="#2.%20%EC%83%81%EC%84%B8">2. 상세</a><a class="l3" href="#2.1%20%EB%AC%B4%EC%97%87%EC%9D%84%20%EB%AC%BB%EB%82%98">2.1 무엇을 묻나</a><a class="l3" href="#2.2%20%EB%B0%A9%EC%8B%9D">2.2 방식</a><a class="l3" href="#2.3%20%EC%9D%B4%EB%A6%84%EC%9D%98%20%EC%9C%A0%EB%9E%98">2.3 이름의 유래</a><a class="l2" href="#3.%20%EB%82%B4%20%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%EC%97%90%EC%84%9C">3. 내 프로젝트에서</a><a class="l2" href="#4.%20%ED%97%B7%EA%B0%88%EB%A6%AC%EB%8A%94%20%EB%A7%90">4. 헷갈리는 말</a><a class="l2" href="#5.%20%EB%B3%B5%EC%8A%B5%20%EC%A7%88%EB%AC%B8">5. 복습 질문</a><a class="l2" href="#6.%20%EB%82%B4%20%EB%A7%90">6. 내 말</a><a class="l2" href="#%EA%B0%81%EC%A3%BC">각주</a></details></aside></div></main><footer class="foot"><a href="../../">전체 문서</a><a href="#">맨 위로</a></footer><footer class="site-footer" id="contact">
+      <p class="links"><a href="mailto:gywpjang@naver.com">gywpjang@naver.com</a><a href="https://github.com/hyojeb1" rel="noreferrer noopener">GitHub</a></p>
+    </footer></body></html>

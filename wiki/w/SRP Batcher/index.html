@@ -34,10 +34,10 @@
 <li>같은 셰이더를 쓰는 머티리얼은 몇 개든 괜찮다<sup class="footnote-ref" id="fnref-5"><a href="#fn-5">5</a></sup>.</li>
 </ul>
 <h2 id="3. 내 프로젝트에서">3. 내 프로젝트에서</h2>
-<p>Only_Won의 새 3D 아트 머티리얼은 URP Lit이다<sup class="footnote-ref" id="fnref-6"><a href="#fn-6">6</a></sup>. t44는 URP가 호환 오브젝트에 SRP Batcher를 우선 적용하므로 GPU 인스턴싱을 바로 넣지 않고 'Frame Debugger'로 먼저 측정하자고 했다<sup class="footnote-ref" id="fnref-6"><a href="#fn-6">6</a></sup>. 자세한 사례는 <a href="../../w/GPU%20%EC%9D%B8%EC%8A%A4%ED%84%B4%EC%8B%B1/">GPU 인스턴싱</a>에 있다.</p>
+<p>Only_Won의 새 3D 아트 머티리얼은 URP Lit이다<sup class="footnote-ref" id="fnref-6"><a href="#fn-6">6</a></sup>. t44는 GPU 인스턴싱을 바로 넣지 않고 'Frame Debugger'로 먼저 측정하자고 했다<sup class="footnote-ref" id="fnref-6"><a href="#fn-6">6</a></sup>. Unity 매뉴얼도 URP에서 SRP Batcher를 켜고 머티리얼의 'GPU Instancing' 체크는 끄라고 권하며, 호환 셰이더의 동적 메시는 SRP Batcher로 그린다고 한다<sup class="footnote-ref" id="fnref-7"><a href="#fn-7">7</a></sup>. 자세한 사례는 <a href="../../w/GPU%20%EC%9D%B8%EC%8A%A4%ED%84%B4%EC%8B%B1/">GPU 인스턴싱</a>에 있다.</p>
 <h2 id="4. 헷갈리는 말">4. 헷갈리는 말</h2>
 <ul>
-<li><a href="../../w/GPU%20%EC%9D%B8%EC%8A%A4%ED%84%B4%EC%8B%B1/">GPU 인스턴싱</a>: 같은 메시와 머티리얼을 쓰는 오브젝트 여럿을 드로 콜 하나로 그려 드로 콜 수 자체를 줄인다<sup class="footnote-ref" id="fnref-7"><a href="#fn-7">7</a></sup>. SRP Batcher는 드로 콜 수를 그대로 두고 그 사이의 준비를 줄인다.</li>
+<li><a href="../../w/GPU%20%EC%9D%B8%EC%8A%A4%ED%84%B4%EC%8B%B1/">GPU 인스턴싱</a>: 같은 메시와 머티리얼을 쓰는 오브젝트 여럿을 드로 콜 하나로 그려 드로 콜 수 자체를 줄인다<sup class="footnote-ref" id="fnref-8"><a href="#fn-8">8</a></sup>. SRP Batcher는 드로 콜 수를 그대로 두고 그 사이의 준비를 줄인다.</li>
 </ul>
 <h2 id="5. 복습 질문">5. 복습 질문</h2>
 <ol>
@@ -61,7 +61,8 @@
 <li id="fn-4"><p>같은 문서 — 'If the material content doesn't change, the SRP Batcher doesn't make any render-state changes.'<a href="#fnref-4" class="footnote">&#8617;</a></p></li>
 <li id="fn-5"><p>같은 문서 — 'use as few shader variants as possible. You can still use as many different materials with the same shader as you want.'<a href="#fnref-5" class="footnote">&#8617;</a></p></li>
 <li id="fn-6"><p>Only_Won 오케스트레이터 t44의 보고, 2026-12-16. 원본 아님.<a href="#fnref-6" class="footnote">&#8617;</a></p></li>
-<li id="fn-7"><p><a rel="noreferrer" href="https://docs.unity.com/en-us/engine/6000.7/manual/analysis/graphics-performance-profiling/reduce-draw-calls/gpuinstancing/gpuinstancing">Unity 매뉴얼 'GPU instancing'</a> (Unity 6.7) — 'uses a single draw call to render multiple GameObjects that use the same mesh and material'<a href="#fnref-7" class="footnote">&#8617;</a></p></li>
+<li id="fn-7"><p><a rel="noreferrer" href="https://docs.unity.com/en-us/engine/6000.7/manual/analysis/graphics-performance-profiling/reduce-draw-calls/optimizing-draw-calls-choose-method">Unity 매뉴얼 'Choose a method for optimizing draw calls'</a> (Unity 6.7) — 'Disable, to avoid extra shader variants.', 'Dynamic meshes with a compatible shader: uses the SRP Batcher with the GPU Resident Drawer or the BRG API.'<a href="#fnref-7" class="footnote">&#8617;</a></p></li>
+<li id="fn-8"><p><a rel="noreferrer" href="https://docs.unity.com/en-us/engine/6000.7/manual/analysis/graphics-performance-profiling/reduce-draw-calls/gpuinstancing/gpuinstancing">Unity 매뉴얼 'GPU instancing'</a> (Unity 6.7) — 'uses a single draw call to render multiple GameObjects that use the same mesh and material'<a href="#fnref-8" class="footnote">&#8617;</a></p></li>
 </ol>
 </section>
 <section><h2>이 문서를 링크한 문서 (1)</h2><ul><li><a href="../../w/GPU%20%EC%9D%B8%EC%8A%A4%ED%84%B4%EC%8B%B1/">GPU 인스턴싱</a></li></ul></section></article><aside><details open><summary>목차</summary><a class="l2" href="#1.%20%EA%B0%9C%EC%9A%94">1. 개요</a><a class="l2" href="#2.%20%EC%83%81%EC%84%B8">2. 상세</a><a class="l3" href="#2.1%20%EB%8F%99%EC%9E%91">2.1 동작</a><a class="l3" href="#2.2%20%EC%9E%98%20%EC%93%B0%EB%8A%94%20%EB%B2%95">2.2 잘 쓰는 법</a><a class="l2" href="#3.%20%EB%82%B4%20%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%EC%97%90%EC%84%9C">3. 내 프로젝트에서</a><a class="l2" href="#4.%20%ED%97%B7%EA%B0%88%EB%A6%AC%EB%8A%94%20%EB%A7%90">4. 헷갈리는 말</a><a class="l2" href="#5.%20%EB%B3%B5%EC%8A%B5%20%EC%A7%88%EB%AC%B8">5. 복습 질문</a><a class="l2" href="#6.%20%EB%82%B4%20%EB%A7%90">6. 내 말</a><a class="l2" href="#%EA%B0%81%EC%A3%BC">각주</a></details></aside></div></main><footer class="foot"><a href="../../">전체 문서</a><a href="#">맨 위로</a></footer><footer class="site-footer" id="contact">

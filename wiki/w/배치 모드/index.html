@@ -1,0 +1,98 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="same-origin"><link rel="icon" href="../../../assets/profile_icon.png">
+<title>배치 모드 · 위키</title><link rel="stylesheet" href="../../../style.css"><link rel="stylesheet" href="../../wiki.css">
+<script defer src="../../search.js"></script></head><body data-root="../../">
+<a class="skip" href="#main">본문으로</a><header class="site-header">
+      <a class="wordmark" href="/"><img src="/assets/profile_icon.png" alt="" aria-hidden="true" />장효제</a>
+      <nav class="nav" aria-label="주요 콘텐츠"><a href="/portfolio/">포트폴리오</a><a href="/travel/">여행</a><a href="/tool/">도구</a><a href="/wiki/" aria-current="page">위키</a></nav>
+    </header>
+<header class="bar"><nav><a class="brand" href="../../"><b>W</b>위키</a><span class="mode">공개</span>
+<div class="search"><input type="search" aria-label="위키 검색" placeholder="문서, 용어, 본문 검색" autocomplete="off">
+<div hidden id="results" aria-live="polite"></div></div></nav></header>
+<main id="main"><div class="layout"><article><div class="meta"><a href="../../#d-%EA%B2%8C%EC%9E%84%20%EC%97%94%EC%A7%84">게임 엔진</a> · 개념 · 수집일 2026-12-17</div>
+<h1>배치 모드</h1><div class="callout" role="note"><p class="callout-title">배치 모드</p><ul>
+<li>정의: Unity를 사람의 개입 없이 명령줄 인자대로 실행하는 방식. 'Save Scene' 창처럼 사람의 입력을 요구하는 대화 상자를 띄우지 않아 테스트 같은 자동화에 쓴다.</li>
+<li>별칭: 'batch mode', '배치모드'</li>
+<li>도메인: 게임 엔진</li>
+<li>확인: 대기</li>
+</ul>
+</div>
+<h2 id="1. 개요">1. 개요</h2>
+<p>배치 모드(batch mode)는 Unity를 사람의 개입 없이 명령줄 인자대로 실행하는 방식이다<sup class="footnote-ref" id="fnref-1"><a href="#fn-1">1</a></sup>. 사람의 입력을 요구하는 대화 상자를 띄우지 않으므로 테스트 같은 자동화에 쓴다<sup class="footnote-ref" id="fnref-1"><a href="#fn-1">1</a></sup><sup class="footnote-ref" id="fnref-2"><a href="#fn-2">2</a></sup>. 매뉴얼은 명령줄 인자를 쓸 때 늘 배치 모드로 실행하라고 한다<sup class="footnote-ref" id="fnref-1"><a href="#fn-1">1</a></sup>.</p>
+<h2 id="2. 상세">2. 상세</h2>
+<h3 id="2.1 함께 쓰는 인자">2.1 함께 쓰는 인자</h3>
+<p>예: <code>unity.exe -batchmode -quit -executeMethod MyClass.MyMethod</code><sup class="footnote-ref" id="fnref-3"><a href="#fn-3">3</a></sup></p>
+<table>
+<thead>
+<tr>
+  <th>인자</th>
+  <th>하는 일</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>-batchmode</code></td>
+  <td>배치 모드로 실행한다<sup class="footnote-ref" id="fnref-1"><a href="#fn-1">1</a></sup></td>
+</tr>
+<tr>
+  <td><code>-executeMethod &lt;클래스.메서드&gt;</code></td>
+  <td>프로젝트를 연 뒤 static 메서드를 실행한다. CI, 단위 테스트, 빌드에 쓴다. 스크립트는 Editor 폴더에 둔다<sup class="footnote-ref" id="fnref-4"><a href="#fn-4">4</a></sup></td>
+</tr>
+<tr>
+  <td><code>-quit</code></td>
+  <td>다른 명령이 끝나면 에디터를 닫는다<sup class="footnote-ref" id="fnref-5"><a href="#fn-5">5</a></sup></td>
+</tr>
+<tr>
+  <td><code>-nographics</code></td>
+  <td>그래픽 장치를 초기화하지 않는다<sup class="footnote-ref" id="fnref-6"><a href="#fn-6">6</a></sup></td>
+</tr>
+</tbody>
+</table>
+<h3 id="2.2 실패와 로그">2.2 실패와 로그</h3>
+<ul>
+<li>스크립트 예외나 작업 실패가 나면 곧바로 종료 코드 1로 끝난다<sup class="footnote-ref" id="fnref-1"><a href="#fn-1">1</a></sup>. 메서드에서 실패를 알리려면 예외를 던지거나 <code>EditorApplication.Exit</code>에 0이 아닌 코드를 넘긴다<sup class="footnote-ref" id="fnref-4"><a href="#fn-4">4</a></sup>.</li>
+<li>콘솔에는 줄인 로그만 나오고, 전체 로그는 로그 파일에 남는다<sup class="footnote-ref" id="fnref-7"><a href="#fn-7">7</a></sup>.</li>
+<li>지금 배치 모드인지는 <code>Application.isBatchMode</code>로 확인한다<sup class="footnote-ref" id="fnref-7"><a href="#fn-7">7</a></sup>.</li>
+</ul>
+<h3 id="2.3 한 번에 하나">2.3 한 번에 하나</h3>
+<p>같은 프로젝트를 에디터가 열고 있으면 그 프로젝트를 배치 모드로 열 수 없다<sup class="footnote-ref" id="fnref-7"><a href="#fn-7">7</a></sup>.</p>
+<h2 id="3. 내 프로젝트에서">3. 내 프로젝트에서</h2>
+<p>Only_Won은 EditMode 테스트, Windows 빌드, 헤드리스 <a href="../../w/%EC%8A%A4%EB%AA%A8%ED%81%AC%20%ED%85%8C%EC%8A%A4%ED%8A%B8/">스모크 테스트(smoke testing)</a>를 배치 모드로 돌린다<sup class="footnote-ref" id="fnref-8"><a href="#fn-8">8</a></sup>.</p>
+<ul>
+<li>Unity 에디터가 열려 있으면 배치 모드 실행을 미룬다. 열려 있는지는 <code>Temp/UnityLockfile</code>과 Unity 창 제목으로 확인한다<sup class="footnote-ref" id="fnref-8"><a href="#fn-8">8</a></sup>.</li>
+<li>에디터가 열린 채 바깥에서 씬·프리팹 파일을 고치면 에디터가 저장할 때 덮어쓸 수 있다. 그래서 파일 수정도 미룬다<sup class="footnote-ref" id="fnref-8"><a href="#fn-8">8</a></sup>.</li>
+</ul>
+<h2 id="4. 헷갈리는 말">4. 헷갈리는 말</h2>
+<ul>
+<li>도메인 리로드(domain reload): 에디터가 스크립트를 다시 컴파일한 뒤 다시 불러오는 과정이다. Unity를 실행하는 방식인 배치 모드와 다른 말이다.</li>
+</ul>
+<h2 id="5. 복습 질문">5. 복습 질문</h2>
+<ol>
+<li>배치 모드로 빌드하기 전에 무엇을 확인해야 하나?</li>
+</ol>
+<details class="callout"><summary>답</summary><p>같은 프로젝트를 에디터가 열고 있지 않은지. 열려 있으면 그 프로젝트를 배치 모드로 열 수 없다.</p>
+</details>
+<ol start="2">
+<li><code>-executeMethod</code>로 돌린 메서드가 실패를 명령줄에 알리려면?</li>
+</ol>
+<details class="callout"><summary>답</summary><p>예외를 던지거나(종료 코드 1), <code>EditorApplication.Exit</code>에 0이 아닌 코드를 넘긴다.</p>
+</details>
+<h2 id="6. 내 말">6. 내 말</h2>
+<p>(사용자가 쓴다)</p>
+<h2 id="각주">각주</h2>
+<section class="footnotes">
+<ol>
+<li id="fn-1"><p><a rel="noreferrer" href="https://docs.unity.com/en-us/engine/6000.7/manual/unity-editor/command-line-arguments/editor">Unity 매뉴얼 'Unity Editor command line arguments'</a> (Unity 6.7)의 <code>-batchmode</code> 항목 — 'In batch mode, Unity runs command line arguments without the need for human interaction.'<a href="#fnref-1" class="footnote">&#8617;</a></p></li>
+<li id="fn-2"><p>같은 문서의 'Batch mode arguments' 절 — 'which makes batch mode useful for automated tasks like testing'<a href="#fnref-2" class="footnote">&#8617;</a></p></li>
+<li id="fn-3"><p>같은 문서의 첫머리 예.<a href="#fnref-3" class="footnote">&#8617;</a></p></li>
+<li id="fn-4"><p>같은 문서의 <code>-executeMethod</code> 항목 — 'You can use this for tasks such as continuous integration, performing Unit Tests, making builds or preparing data.'<a href="#fnref-4" class="footnote">&#8617;</a></p></li>
+<li id="fn-5"><p>같은 문서의 <code>-quit</code> 항목 — 'Quit the Unity Editor after other commands have finished executing.'<a href="#fnref-5" class="footnote">&#8617;</a></p></li>
+<li id="fn-6"><p>같은 문서의 <code>-nographics</code> 항목 — “Unity doesn't initialize the graphics device.”<a href="#fnref-6" class="footnote">&#8617;</a></p></li>
+<li id="fn-7"><p>같은 문서의 <code>-batchmode</code> 항목 — “You can't open a project in batch mode while the Editor has the same project open; only a single instance of Unity can run at a time.”<a href="#fnref-7" class="footnote">&#8617;</a></p></li>
+<li id="fn-8"><p>Only_Won 오케스트레이터 t44의 보고, 2026-12-17. 원본 아님.<a href="#fnref-8" class="footnote">&#8617;</a></p></li>
+</ol>
+</section>
+<section><h2>이 문서를 링크한 문서 (1)</h2><ul><li><a href="../../w/%EC%8A%A4%EB%AA%A8%ED%81%AC%20%ED%85%8C%EC%8A%A4%ED%8A%B8/">스모크 테스트</a></li></ul></section></article><aside><details open><summary>목차</summary><a class="l2" href="#1.%20%EA%B0%9C%EC%9A%94">1. 개요</a><a class="l2" href="#2.%20%EC%83%81%EC%84%B8">2. 상세</a><a class="l3" href="#2.1%20%ED%95%A8%EA%BB%98%20%EC%93%B0%EB%8A%94%20%EC%9D%B8%EC%9E%90">2.1 함께 쓰는 인자</a><a class="l3" href="#2.2%20%EC%8B%A4%ED%8C%A8%EC%99%80%20%EB%A1%9C%EA%B7%B8">2.2 실패와 로그</a><a class="l3" href="#2.3%20%ED%95%9C%20%EB%B2%88%EC%97%90%20%ED%95%98%EB%82%98">2.3 한 번에 하나</a><a class="l2" href="#3.%20%EB%82%B4%20%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%EC%97%90%EC%84%9C">3. 내 프로젝트에서</a><a class="l2" href="#4.%20%ED%97%B7%EA%B0%88%EB%A6%AC%EB%8A%94%20%EB%A7%90">4. 헷갈리는 말</a><a class="l2" href="#5.%20%EB%B3%B5%EC%8A%B5%20%EC%A7%88%EB%AC%B8">5. 복습 질문</a><a class="l2" href="#6.%20%EB%82%B4%20%EB%A7%90">6. 내 말</a><a class="l2" href="#%EA%B0%81%EC%A3%BC">각주</a></details></aside></div></main><footer class="foot"><a href="../../">전체 문서</a><a href="#">맨 위로</a></footer><footer class="site-footer" id="contact">
+      <p class="links"><a href="mailto:gywpjang@naver.com">gywpjang@naver.com</a><a href="https://github.com/hyojeb1" rel="noreferrer noopener">GitHub</a></p>
+    </footer></body></html>
