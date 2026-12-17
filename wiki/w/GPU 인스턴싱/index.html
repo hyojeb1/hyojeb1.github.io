@@ -1,0 +1,124 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="same-origin"><link rel="icon" href="../../../assets/profile_icon.png">
+<title>GPU 인스턴싱 · 위키</title><link rel="stylesheet" href="../../../style.css"><link rel="stylesheet" href="../../wiki.css">
+<script defer src="../../search.js"></script></head><body data-root="../../">
+<a class="skip" href="#main">본문으로</a><header class="site-header">
+      <a class="wordmark" href="/"><img src="/assets/profile_icon.png" alt="" aria-hidden="true" />장효제</a>
+      <nav class="nav" aria-label="주요 콘텐츠"><a href="/portfolio/">포트폴리오</a><a href="/travel/">여행</a><a href="/tool/">도구</a><a href="/wiki/" aria-current="page">위키</a></nav>
+    </header>
+<header class="bar"><nav><a class="brand" href="../../"><b>W</b>위키</a><span class="mode">공개</span>
+<div class="search"><input type="search" aria-label="위키 검색" placeholder="문서, 용어, 본문 검색" autocomplete="off">
+<div hidden id="results" aria-live="polite"></div></div></nav></header>
+<main id="main"><div class="layout"><article><div class="meta"><a href="../../#d-%EA%B2%8C%EC%9E%84%20%EC%97%94%EC%A7%84">게임 엔진</a> · 개념 · 수집일 2026-12-17</div>
+<h1>GPU 인스턴싱</h1><div class="callout" role="note"><p class="callout-title">GPU 인스턴싱</p><ul>
+<li>정의: 같은 메시와 머티리얼을 쓰는 게임 오브젝트 여럿을 드로 콜 하나로 그리는 Unity의 드로 콜 최적화. GPU의 기본 기능을 쓰며, 메시의 사본 하나하나(인스턴스)가 색, 크기 같은 속성을 따로 가질 수 있다.</li>
+<li>별칭: 'GPU instancing'</li>
+<li>도메인: 게임 엔진</li>
+<li>확인: 대기</li>
+</ul>
+</div>
+<h2 id="1. 개요">1. 개요</h2>
+<p>GPU 인스턴싱은 같은 메시와 머티리얼을 쓰는 게임 오브젝트 여럿을 드로 콜 하나로 그리는 Unity의 드로 콜 최적화다[^1]. 나무, 덤불처럼 장면에 여러 번 나오는 것을 그릴 때 빨라질 수 있다[^1][^2].</p>
+<h2 id="2. 상세">2. 상세</h2>
+<h3 id="2.1 이득과 비용">2.1 이득과 비용</h3>
+<ul>
+<li>드로 콜마다 속성을 여러 메모리에서 모아 올리므로 오버헤드가 이득보다 클 수 있다. 이득은 플랫폼과 GPU에 따라 다르고, 데스크톱보다 모바일에서 크다[^2].</li>
+</ul>
+<h3 id="2.2 렌더 파이프라인별 제약">2.2 렌더 파이프라인별 제약</h3>
+<table>
+<thead>
+<tr>
+  <th>렌더 파이프라인</th>
+  <th>제약</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>URP, HDRP</td>
+  <td>커스텀 셰이더는 <a href="../../w/SRP%20Batcher/">SRP Batcher</a>를 끄거나 셰이더를 SRP Batcher 비호환으로 만들어야 된다[^3]</td>
+</tr>
+<tr>
+  <td>Built-in Render Pipeline</td>
+  <td>Shader Graph 셰이더에서는 안 된다[^3]</td>
+</tr>
+</tbody>
+</table>
+<h3 id="2.3 되는 것과 안 되는 것">2.3 되는 것과 안 되는 것</h3>
+<table>
+<thead>
+<tr>
+  <th>구분</th>
+  <th>된다</th>
+  <th>안 된다</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>메시</td>
+  <td>'Mesh Renderer', <code>Graphics.RenderMeshInstanced</code>처럼 스크립트로 그리는 메시</td>
+  <td>'Skinned Mesh Renderer'[^4]</td>
+</tr>
+<tr>
+  <td>셰이더</td>
+  <td>'Enable GPU Instancing' 속성이 있는 기본 제공 머티리얼 대부분, URP·HDRP의 Shader Graph 머티리얼[^4]</td>
+  <td>-</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3. 내 프로젝트에서">3. 내 프로젝트에서</h2>
+<p>Only_Won(Unity 6000.7)의 사례다.</p>
+<ul>
+<li>새 3D 아트 RailPass 씬에 지형 150개와 선로 30개를 배치했다. 새 아트 메시는 82종 276개, 머티리얼은 URP Lit이다[^5].</li>
+<li>GPU 인스턴싱은 아직 적용하지 않았다. URP는 호환 오브젝트에 SRP Batcher를 우선 적용하므로, 'Frame Debugger'로 먼저 측정한 뒤 반복 지형과 선로부터 효과를 비교한다[^5].</li>
+<li>선택지는 셋이다[^5].</li>
+</ul>
+<table>
+<thead>
+<tr>
+  <th>선택지</th>
+  <th>비고</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>URP 호환 셰이더와 SRP Batcher 유지</td>
+  <td>새 작업 없음</td>
+</tr>
+<tr>
+  <td>반복 지형에 GPU 인스턴싱</td>
+  <td>지형·선로부터 비교</td>
+</tr>
+<tr>
+  <td><code>Graphics.RenderMeshInstanced</code> 직접 호출</td>
+  <td>복잡도 높음</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4. 헷갈리는 말">4. 헷갈리는 말</h2>
+<ul>
+<li><a href="../../w/SRP%20Batcher/">SRP Batcher</a>: 드로 콜 수는 그대로 두고 드로 콜 사이의 렌더 상태 변경을 줄인다[^6].</li>
+</ul>
+<h2 id="5. 복습 질문">5. 복습 질문</h2>
+<ol>
+<li>URP에서 커스텀 셰이더로 GPU 인스턴싱을 쓰려면 무엇을 해야 하나?</li>
+</ol>
+<details class="callout"><summary>답</summary><p>SRP Batcher를 끄거나, 셰이더를 SRP Batcher 비호환으로 만든다.</p>
+</details>
+<ol start="2">
+<li>'Skinned Mesh Renderer'로 그리는 오브젝트에 GPU 인스턴싱을 쓸 수 있나?</li>
+</ol>
+<details class="callout"><summary>답</summary><p>없다. 'Mesh Renderer'와 스크립트로 그리는 메시만 된다.</p>
+</details>
+<h2 id="6. 내 말">6. 내 말</h2>
+<p>(사용자가 쓴다)</p>
+<h2 id="각주">각주</h2>
+<p>[^1]: <a rel="noreferrer" href="https://docs.unity.com/en-us/engine/6000.7/manual/analysis/graphics-performance-profiling/reduce-draw-calls/gpuinstancing/gpuinstancing">Unity 매뉴얼 'GPU instancing'</a> (Unity 6.7) — 'uses a single draw call to render multiple GameObjects that use the same mesh and material'
+[^2]: 같은 문서 — 'the performance overhead might outweigh the benefits. The performance benefits are better on mobile platforms than on desktop platforms.'
+[^3]: 같은 문서의 'Render pipeline compatibility' 절.
+[^4]: 같은 문서의 'Shader and mesh compatibility' 절 — 'Skinned Mesh Renderer components are not supported.'
+[^5]: Only_Won 오케스트레이터 t44의 보고, 2026-12-16. 원본 아님.
+[^6]: <a rel="noreferrer" href="https://docs.unity.com/en-us/engine/6000.7/manual/analysis/graphics-performance-profiling/in-urp/reduce-draw-calls-urp/srpbatcher/srpbatcher">Unity 매뉴얼 'Scriptable Render Pipeline Batcher'</a> (Unity 6.7) — 'Instead, the SRP Batcher reduces render-state changes between draw calls.'</p>
+<section><h2>이 문서를 링크한 문서 (1)</h2><ul><li><a href="../../w/SRP%20Batcher/">SRP Batcher</a></li></ul></section></article><aside><details open><summary>목차</summary><a class="l2" href="#1.%20%EA%B0%9C%EC%9A%94">1. 개요</a><a class="l2" href="#2.%20%EC%83%81%EC%84%B8">2. 상세</a><a class="l3" href="#2.1%20%EC%9D%B4%EB%93%9D%EA%B3%BC%20%EB%B9%84%EC%9A%A9">2.1 이득과 비용</a><a class="l3" href="#2.2%20%EB%A0%8C%EB%8D%94%20%ED%8C%8C%EC%9D%B4%ED%94%84%EB%9D%BC%EC%9D%B8%EB%B3%84%20%EC%A0%9C%EC%95%BD">2.2 렌더 파이프라인별 제약</a><a class="l3" href="#2.3%20%EB%90%98%EB%8A%94%20%EA%B2%83%EA%B3%BC%20%EC%95%88%20%EB%90%98%EB%8A%94%20%EA%B2%83">2.3 되는 것과 안 되는 것</a><a class="l2" href="#3.%20%EB%82%B4%20%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%EC%97%90%EC%84%9C">3. 내 프로젝트에서</a><a class="l2" href="#4.%20%ED%97%B7%EA%B0%88%EB%A6%AC%EB%8A%94%20%EB%A7%90">4. 헷갈리는 말</a><a class="l2" href="#5.%20%EB%B3%B5%EC%8A%B5%20%EC%A7%88%EB%AC%B8">5. 복습 질문</a><a class="l2" href="#6.%20%EB%82%B4%20%EB%A7%90">6. 내 말</a><a class="l2" href="#%EA%B0%81%EC%A3%BC">각주</a></details></aside></div></main><footer class="foot"><a href="../../">전체 문서</a><a href="#">맨 위로</a></footer><footer class="site-footer" id="contact">
+      <p class="links"><a href="mailto:gywpjang@naver.com">gywpjang@naver.com</a><a href="https://github.com/hyojeb1" rel="noreferrer noopener">GitHub</a></p>
+    </footer></body></html>
