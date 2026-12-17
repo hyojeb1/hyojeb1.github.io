@@ -1,4 +1,4 @@
-"""Read-only wiki renderer. Only approved snapshots can be exported."""
+"""Read-only wiki renderer. The public export holds only documents marked `공개: 예`."""
 from collections import defaultdict
 from dataclasses import dataclass, field
 from hashlib import sha256
@@ -24,55 +24,36 @@ class Doc:
     date: str = ''
     files: dict = field(default_factory=dict)  # 끼워 넣은 그림 이름 → 원본 경로
 
-def read_docs(root, approvals=None, omit=None):
+def read_docs(root, public=False, omit=None):
+    """public이면 프론트매터에 `공개: 예`가 있는 문서만 읽는다."""
     source = root / '위키'
     if source.is_symlink() or source.is_junction() or not source.is_dir():
         raise ValueError('위키 폴더를 확인하세요.')
     docs = {}
-    terms = {}
-    if approvals is not None:
-        if not isinstance(approvals,dict):
-            raise ValueError('승인 목록 형식 오류')
-        terms = {key[4:]:value for key,value in approvals.items() if key.startswith('용어집#')}
-        approvals = {key:value for key,value in approvals.items() if not key.startswith('용어집#')}
     for path in source.glob('*.md'):
         title = path.stem
-        if approvals is not None and title not in approvals and not (title=='용어집' and terms):
-            continue
         if path.is_symlink() or path.resolve().parent != source.resolve():
             raise ValueError('외부 파일 참조')
-        raw = path.read_bytes()
-        if title=='용어집' and terms:
-            entries = glossary(raw.decode('utf-8-sig').replace('\r\n','\n'))
-            selected = []
-            for term,digest in terms.items():
-                if term not in entries or sha256(entries[term].encode()).hexdigest()!=digest:
-                    raise ValueError('용어 승인 버전 확인 필요')
-                selected.append('### '+term+'\n'+entries[term])
-            docs[title] = Doc(title,'공통','관리','\n\n'.join(selected))
-            approvals[title] = ''
-            continue
-        if approvals is not None:
-            if title in ('기록','목록','용어집','AGENTS','CLAUDE') or title.startswith('진술'):
-                raise ValueError('공개 제외 문서')
-            if sha256(raw).hexdigest() != approvals[title]:
-                raise ValueError('승인한 버전과 다릅니다.')
-        body = raw.decode('utf-8-sig').replace('\r\n','\n')
-        for line in (omit or {}).get(title,[]):
-            # 승인 해시는 원본 기준. 지정한 줄이 정확히 한 번 있어야 뺀다.
-            if body.count(line+'\n') != 1:
-                raise ValueError(f'뺄 줄 확인 필요: {title}')
-            body = body.replace(line+'\n','')
+        body = path.read_bytes().decode('utf-8-sig').replace('\r\n','\n')
         meta = {}
         if body.startswith('---\n'):
             meta_text, body = body[4:].split('\n---\n', 1)
-            meta = yaml.safe_load(meta_text)
-        if approvals is not None:
+            meta = yaml.safe_load(meta_text) or {}
+        if public:
+            if meta.get('공개') not in ('예', True):
+                continue
+            if title in ('기록','목록','용어집','AGENTS','CLAUDE') or title.startswith('진술'):
+                raise ValueError('공개 제외 문서')
             if meta.get('종류') not in ('자료','개념') or not meta.get('도메인'):
                 raise ValueError('분류 누락')
+        for line in (omit or {}).get(title,[]):
+            # 지정한 줄이 정확히 한 번 있어야 뺀다.
+            if body.count(line+'\n') != 1:
+                raise ValueError(f'뺄 줄 확인 필요: {title}')
+            body = body.replace(line+'\n','')
         body = re.sub(r'\A\s*# [^\n]*\n','',body,count=1)
         docs[title] = Doc(title,meta.get('도메인','공통'),meta.get('종류','관리'),body,str(meta.get('수집일','')))
-    if not docs or approvals is not None and docs.keys() != approvals.keys():
+    if not docs:
         raise ValueError('공개 목록 또는 문서 누락')
     attach = (root/'원본'/'첨부').resolve()
     found = {}
@@ -238,7 +219,7 @@ def build(docs, private=False, site=None):
         r = Render(title,docs,backlinks,not private)
         # 표 줄의 위키링크 안 |는 칸 구분이 아니다(옵시디언처럼 \|로 읽는다).
         body = re.sub(r'^\|.*',lambda l:re.sub(r'\[\[[^\]\n]*\]\]',lambda m:re.sub(r'(?<!\\)\|',r'\\|',m[0]),l[0]),d.body,flags=re.M)
-        html = mistune.create_markdown(renderer=r,plugins=[wiki_links,'table','url','strikethrough'])(body)
+        html = mistune.create_markdown(renderer=r,plugins=[wiki_links,'table','url','strikethrough','footnotes'])(body)
         rendered[title] = (r,html)
     svgs = mermaid_svgs({k:v for r,_ in rendered.values() for k,v in r.mermaid.items()})
     credits = {}

@@ -42,9 +42,6 @@ if __name__ == '__main__':
     if args.demo:
         docs = demo()
     else:
-        approvals = json.loads((HERE/'approved.json').read_text('utf8'))
-        if not isinstance(approvals,dict) or not approvals:
-            p.error('공개할 문서 버전을 먼저 승인하세요.')
         omit = json.loads((HERE/'omit.json').read_text('utf8'))
-        docs = read_docs(args.root,approvals,omit)
+        docs = read_docs(args.root,True,omit)
     export(docs,args.out,args.site and site_chrome(args.site))
