@@ -10,7 +10,7 @@
     <meta property="og:description" content="Unreal Engine 5 게임 시스템과 DirectX 11 자체 엔진 개발 경험을 소개합니다." />
     <meta property="og:image" content="https://hyojeb1.github.io/assets/dog-poster.jpg" />
     <link rel="stylesheet" href="../style.css" />
-    <link rel="stylesheet" href="./portfolio.css" />
+    <link rel="stylesheet" href="./portfolio.css?v=2" />
   </head>
   <body>
     <header class="site-header">
@@ -41,7 +41,10 @@
         <h2 class="section-label">대표 프로젝트</h2>
         <div class="pair">
           <article id="dog">
-            <video controls playsinline preload="none" poster="../assets/dog-poster.jpg" src="../assets/dog.mp4" aria-label="D.O.G. · Donation, O Goddess 플레이 영상"></video>
+            <a class="preview" href="../assets/dog.mp4" aria-label="D.O.G. · Donation, O Goddess 플레이 영상">
+              <img src="../assets/dog-poster.jpg" width="480" height="270" alt="" />
+              <span>영상 재생</span>
+            </a>
             <div>
               <p class="meta">2026.04 ~ 2026.11 · 10인 · 지스타 2026 출품</p>
               <h3><a href="../works/dog.html">D.O.G. · Donation, O Goddess</a></h3>
@@ -57,7 +60,10 @@
             </div>
           </article>
           <article id="aurora">
-            <video controls playsinline preload="none" poster="../assets/DeadOnBeat-poster.png" src="../assets/DeadOnBeat.mp4" aria-label="Aurora Engine · Dead On Beat 플레이 영상"></video>
+            <a class="preview" href="../assets/DeadOnBeat.mp4" aria-label="Aurora Engine · Dead On Beat 플레이 영상">
+              <img src="../assets/DeadOnBeat-poster.png" width="480" height="270" alt="" />
+              <span>영상 재생</span>
+            </a>
             <div>
               <p class="meta">2025.12 ~ 2026.02 · 프로그래머 3명 · 2026.03 유지보수</p>
               <h3><a href="../works/aurora.html">Aurora Engine · Dead On Beat</a></h3>
@@ -79,7 +85,7 @@
         <h2 class="section-label">프로젝트</h2>
         <div class="pair">
           <article id="sinclair">
-            <img loading="lazy" src="../assets/sinclair-poster.jpg" alt="Sinclair 플레이 화면" />
+            <img width="480" height="270" loading="lazy" src="../assets/sinclair-poster.jpg" alt="Sinclair 플레이 화면" />
             <div>
               <p class="meta">2025.07 ~ 08 · 7인 · 3주</p>
               <h3><a href="../works/sinclair.html">Sinclair</a></h3>
@@ -94,7 +100,7 @@
             </div>
           </article>
           <article id="rescue-strike">
-            <img loading="lazy" src="../assets/rescue-strike.png" alt="Operation Rescue Strike 표지" />
+            <img width="480" height="270" loading="lazy" src="../assets/rescue-strike.png" alt="Operation Rescue Strike 표지" />
             <div>
               <p class="meta">2025 · 팀 프로젝트 · 게임인재원 내 2등</p>
               <h3><a href="../works/rescue-strike.html">Operation Rescue Strike</a></h3>
@@ -152,5 +158,22 @@
     <footer class="site-footer" id="contact">
       <p class="links"><a href="mailto:gywpjang@naver.com">gywpjang@naver.com</a><a href="https://github.com/hyojeb1" rel="noreferrer noopener">GitHub</a></p>
     </footer>
+    <script>
+      for (const link of document.querySelectorAll('.preview')) {
+        link.addEventListener('click', event => {
+          if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          const video = document.createElement('video');
+          video.controls = true;
+          video.playsInline = true;
+          video.poster = link.querySelector('img').src;
+          video.src = link.href;
+          video.setAttribute('aria-label', link.getAttribute('aria-label'));
+          link.replaceWith(video);
+          video.focus({ preventScroll: true });
+          video.play().catch(() => video.replaceWith(link));
+        });
+      }
+    </script>
   </body>
 </html>

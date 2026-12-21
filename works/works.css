@@ -19,12 +19,20 @@
 .detail :is(h1, h2) + p, .detail p + p { margin-top: 12px; }
 .detail .meta, .tech { font: 13px/1.6 var(--meta); color: var(--text-2); }
 .detail .tech { margin-top: 4px; }
-.detail > :is(video, img) {
+.detail > video, .detail > img {
   display: block;
   width: 100%;
+  max-width: 100%;
   height: auto;
   margin: 24px 0 16px;
   border-radius: var(--radius);
+}
+
+@media (max-width: 740px), (max-height: 540px) {
+  .detail > video, .detail > img {
+    max-height: 45vh;
+    object-fit: contain;
+  }
 }
 
 .detail video { aspect-ratio: 16 / 9; background: var(--text); }
