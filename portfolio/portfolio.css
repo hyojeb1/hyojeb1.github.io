@@ -68,7 +68,7 @@ main .meta { font-size: 12px; color: var(--text-2); }
 h3 { margin: 6px 0; }
 h3 a { text-decoration: none; }
 h3 a:hover { text-decoration: underline; }
-article ul { padding-left: 1.2em; margin-top: 12px; font-size: 14px; }
+article h3 + p + p:not(.tech) { margin-top: 6px; color: var(--text-2); }
 .tech { margin-top: auto; padding-top: 14px; font: 13px/1.6 var(--meta); color: var(--text-2); }
 .press { text-underline-offset: 4px; }
 .press img { width: min(32%, 148px); }

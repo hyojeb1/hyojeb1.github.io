@@ -10,7 +10,7 @@
     <meta property="og:description" content="강화와 합성으로 세 세대의 결말을 결정하는 성장 게임 · UI 컴포넌트와 씬 전환 구현" />
     <meta property="og:image" content="https://hyojeb1.github.io/assets/sinclair-poster.jpg" />
     <link rel="stylesheet" href="../style.css" />
-    <link rel="stylesheet" href="./works.css?v=2" />
+    <link rel="stylesheet" href="./works.css?v=3" />
   </head>
   <body>
     <header class="site-header">
@@ -23,18 +23,36 @@
       <h1>Sinclair</h1>
       <p>강화와 합성으로 세 세대의 결말을 결정하는 성장 게임</p>
       <p class="meta">2025.07 ~ 08 · 7인 · 프로그래머 4명, 기획 3명 · 3주</p>
+      <p class="role">마우스 입력과 UI 컴포넌트, 씬 전환, 엔딩 기록과 빌드 통합을 맡았습니다.</p>
       <p class="tech">C++ · Direct2D · Win32 · FMOD</p>
       <img width="480" loading="lazy" src="../assets/sinclair-poster.jpg" alt="Sinclair 플레이 화면" />
       <p class="links"><a href="https://www.youtube.com/watch?v=eOWUmTv5ZsQ&amp;t=1097s">플레이 영상</a><a href="https://github.com/earltrash/Sinclair">GitHub</a></p>
 
-      <h2>버튼에서 마우스 입력 분리</h2>
-      <p>처음에는 버튼만 마우스 입력을 받았습니다. 저는 입력 처리를 MouseListenerComponent로 옮겨 클릭이 필요한 다른 오브젝트에도 붙일 수 있게 했습니다. 버튼, 배경, 텍스트 컴포넌트를 만들고 위치를 상대 좌표로 계산하도록 바꿨습니다.</p>
+      <section>
+        <h2>클릭을 받으려면 모두 버튼이어야 할까</h2>
+        <p>처음에는 버튼만 마우스 입력을 받았습니다. 저는 입력 처리를 MouseListenerComponent로 옮겨 클릭이 필요한 다른 오브젝트에도 붙일 수 있게 했습니다. 버튼, 배경, 텍스트 컴포넌트를 만들고 위치를 상대 좌표로 계산하도록 바꿨습니다.</p>
+        <p>입력을 받을 오브젝트에 리스너를 붙이고, 클릭했을 때 실행할 동작은 콜백으로 넘깁니다. 이때 씬을 나간 뒤에도 입력 관리자가 사라진 오브젝트를 계속 가리키지 않도록 등록과 해제를 리스너의 수명에 맞췄습니다.</p>
+        <table>
+          <caption>마우스 리스너의 수명</caption>
+          <tr><th scope="row">생성</th><td>입력 관리자의 이벤트 전달 목록에 자신을 등록합니다.</td></tr>
+          <tr><th scope="row">메시지 수신</th><td>마우스 메시지 범위에 해당하는지 검사합니다. 연결된 콜백이 있으면 원래 윈도우 메시지를 전달합니다.</td></tr>
+          <tr><th scope="row">소멸</th><td>같은 목록에서 자신을 제거합니다. 씬 전환 코드가 개별 리스너를 찾아 해제할 필요가 없습니다.</td></tr>
+        </table>
+        <p class="links"><a href="https://github.com/earltrash/Sinclair/blob/ca89ed6da077ffc142fdef2e55b807331194b1b5/Sinclair/Sinclair/MouseListenerComponent.h">MouseListenerComponent 코드 ↗</a></p>
+      </section>
 
-      <h2>세 세대의 엔딩 기록</h2>
-      <p>능력치, 명성, 직업에 따른 엔딩 조건과 문구를 탭으로 구분한 TSV 파일에서 읽도록 구현했습니다. 엔딩을 판정하면 문구 속 세대 표시를 현재 세대로 바꾸고, 기록 화면에서는 지금까지 본 엔딩을 차례로 보여 줍니다.</p>
+      <section>
+        <h2>세대가 바뀌어도 이전 결말을 남기는 방법</h2>
+        <p>세 번의 플레이에서 각 세대가 얻은 엔딩을 기록하고 마지막에 순서대로 보여 줍니다. 저는 엔딩 판정과 기록 화면을 맡았습니다. 판정 결과는 엔딩 ID로 남기고, 결과 화면에 들어갈 때 해당 ID에 맞는 직업과 문구를 찾습니다.</p>
+        <p>개발 중에는 탭으로 구분한 TSV 파일을 읽는 파서를 구현했습니다. 최종 코드에서는 TextBank에 정의한 엔딩 목록을 조회합니다. 문구의 ‘n세’ 자리는 실제 세대 숫자로 바꿔 표시합니다.</p>
+        <p class="links"><a href="https://github.com/earltrash/Sinclair/commit/c959b2eba6f421bd65b03a654aff660c4c2d2f21">TSV 파서 구현 ↗</a><a href="https://github.com/earltrash/Sinclair/blob/ca89ed6da077ffc142fdef2e55b807331194b1b5/Sinclair/Sinclair/Scene_End.cpp#L44-L80">엔딩 화면의 ID 조회 ↗</a><a href="https://github.com/earltrash/Sinclair/blob/ca89ed6da077ffc142fdef2e55b807331194b1b5/Sinclair/Sinclair/TextBank.cpp#L6-L20">세대 문구 처리 ↗</a></p>
+      </section>
 
-      <h2>씬 전환과 빌드 통합</h2>
-      <p>타이틀, 튜토리얼, 게임, 엔딩과 기록 화면을 연결하고 전환 시 페이드 효과를 적용했습니다. 팀의 작업 브랜치를 병합하고 릴리스 빌드를 통합하는 일도 맡았습니다.</p>
+      <section>
+        <h2>씬 전환과 빌드 통합</h2>
+        <p>타이틀, 튜토리얼, 게임, 엔딩과 기록 화면을 연결하고 전환 시 페이드 효과를 적용했습니다. 팀의 작업 브랜치를 병합하고 릴리스 빌드를 통합하는 일도 맡았습니다.</p>
+      </section>
+
       <a class="back" href="../portfolio/#sinclair">← 작업물 목록</a>
     </main>
 

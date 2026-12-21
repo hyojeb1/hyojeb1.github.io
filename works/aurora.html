@@ -10,7 +10,7 @@
     <meta property="og:description" content="DirectX 11 기반 자체 3D 엔진과 이 엔진으로 만든 리듬 슈팅 게임 · 스키닝 애니메이션과 동작 간 블렌딩 구현" />
     <meta property="og:image" content="https://hyojeb1.github.io/assets/DeadOnBeat-poster.png" />
     <link rel="stylesheet" href="../style.css" />
-    <link rel="stylesheet" href="./works.css?v=2" />
+    <link rel="stylesheet" href="./works.css?v=3" />
   </head>
   <body>
     <header class="site-header">
@@ -23,26 +23,57 @@
       <h1>Aurora Engine · Dead On Beat</h1>
       <p>DirectX 11 기반 자체 3D 엔진과 이 엔진으로 만든 리듬 슈팅 게임</p>
       <p class="meta">2025.12 ~ 2026.02 · 프로그래머 3명 · 2026.03 유지보수</p>
+      <p class="role">애니메이션 재생과 후처리, UI 에디터, 레벨 변환 도구를 구현했습니다.</p>
       <p class="tech">C++ · DirectX 11 · HLSL · Assimp · ImGui</p>
       <video width="480" height="270" controls playsinline preload="none" poster="../assets/DeadOnBeat-poster.png" src="../assets/DeadOnBeat.mp4" aria-label="Aurora Engine · Dead On Beat 플레이 영상"></video>
       <p class="links"><a href="https://dwawawa.itch.io/dead-on-beat">게임 플레이</a><a href="https://github.com/khjune6421/AuroraEngine">GitHub</a></p>
 
-      <h2>본의 변환을 화면에서 확인하기</h2>
-      <p>저는 스키닝 모델과 애니메이터를 구현했습니다. 모델을 불러온 뒤 메시가 크게 뒤틀리는 문제를 추적하면서 본과 관절을 화면에 표시하고, Assimp에서 읽은 행렬이 DirectXMath 연산을 거쳐 셰이더로 전달되는 과정을 점검했습니다.</p>
-      <p>행렬을 전치하는 시점을 모델을 읽을 때와 GPU에 전달할 때로 정리했습니다. 키프레임 사이의 회전은 쿼터니언 구면 보간(Slerp)으로 계산하고, 서로 다른 동작 사이에는 애니메이션 블렌딩을 적용했습니다. 강체 애니메이션도 같은 모델 경로에서 재생하도록 통합했습니다.</p>
+      <nav aria-label="구현 사례">
+        <a href="#part-1">스키닝</a>
+        <a href="#part-2">동작 전환</a>
+        <a href="#part-3">후처리</a>
+        <a href="#part-4">제작 도구</a>
+        <a href="#part-5">게임플레이</a>
+      </nav>
 
-      <h2>사격과 대시에 반응하는 후처리</h2>
-      <p>두 색상 변환표(LUT)의 결과를 섞는 비율을 조정해 씬 전환과 사격 순간에 색감이 변하도록 했습니다. 대시 방향에 따라 방사형 블러를 적용하고, 적이 사망하면 디졸브 효과로 사라지게 했습니다. 보스는 남은 체력에 따라 표면의 균열이 드러납니다.</p>
-      <p>파티클에는 카메라를 향해 면을 돌리는 빌보딩과 텍스처의 여러 프레임을 순서대로 보여 주는 플립북을 구현했습니다.</p>
+      <section id="part-1">
+        <h2>메시가 튀는 문제와 관절이 비트는 문제</h2>
+        <p>저는 스키닝 모델과 애니메이터를 구현했습니다. 모델을 불러온 뒤 메시가 크게 뒤틀리는 문제를 추적하면서 본과 관절을 화면에 표시하고, Assimp에서 읽은 행렬이 DirectXMath 연산을 거쳐 셰이더로 전달되는 과정을 점검했습니다.</p>
+        <p>본 하나의 변환이 잘못되면 자식 본까지 영향을 받습니다. 그래서 메시 전체가 튀는 현상은 부모에서 자식으로 행렬을 넘기는 순서와 전치 위치부터 확인했습니다. Assimp에서 읽을 때와 셰이더에 전달할 때 행렬을 전치하고, 엔진 안의 계산은 행 벡터 기준으로 맞췄습니다.</p>
+        <table>
+          <caption>한 프레임의 본 행렬 계산</caption>
+          <tr><th scope="row">로컬 자세</th><td>현재 재생 시각 양쪽의 키프레임을 찾습니다. 위치와 크기는 선형 보간하고 회전은 쿼터니언 구면 보간으로 구합니다.</td></tr>
+          <tr><th scope="row">계층 계산</th><td>로컬 행렬에 부모의 전역 행렬을 곱합니다. 그 결과를 자식의 부모 행렬로 전달합니다.</td></tr>
+          <tr><th scope="row">스키닝</th><td>본의 오프셋 행렬, 전역 행렬, 루트 역행렬 순으로 곱한 값을 본 인덱스에 맞춰 저장합니다.</td></tr>
+        </table>
+        <p>행렬을 정리한 뒤에도 키프레임 사이에서 관절이 뒤틀렸습니다. 이때는 회전 키 사이의 보간을 Slerp로 바꿨습니다. 두 수정은 각각 모델을 읽는 단계와 재생 중 자세를 계산하는 단계에 들어갔습니다.</p>
+        <p class="links"><a href="https://github.com/khjune6421/AuroraEngine/commit/965b9f16a73f4cd039b49479ddf8daab7039cdd4">행렬 수정 기록 ↗</a><a href="https://github.com/khjune6421/AuroraEngine/commit/cb8d55c36146415d7f5ffc6437653fecf9e2f312">회전 보간 변경 ↗</a></p>
+      </section>
 
-      <h2>UI 배치와 저장</h2>
-      <p>ImGui 에디터에서 버튼, 슬라이더, 텍스트와 패널을 배치하고 저장할 수 있게 했습니다. 버튼은 위치와 모양 외에 클릭 시 호출할 함수의 연결 정보도 직렬화했습니다. 화면에 그릴 때는 깊이 순서와 알파 블렌딩을 적용했습니다.</p>
+      <section id="part-2">
+        <h2>두 동작을 섞는 동안에도 시간은 흐릅니다</h2>
+        <p>한 동작 안에서 두 키를 보간하는 일과 서로 다른 동작을 전환하는 일은 별개입니다. 전환할 때는 이전 클립과 새 클립의 재생 시각을 따로 갱신합니다. 반복 동작은 끝에서 처음으로 돌아가고, 한 번만 재생하는 동작은 마지막 자세를 유지합니다.</p>
+        <p>예를 들어 전환 시간이 0.2초라면 0.1초가 지난 시점의 혼합 비율은 0.5입니다. 이때 두 클립에서 각각 그 순간의 자세를 구해 본별로 섞습니다. 혼합이 끝난 로컬 자세에 부모 변환을 적용하므로 두 클립의 재생 길이가 달라도 같은 골격 위에서 전환할 수 있습니다.</p>
+        <p class="links"><a href="https://github.com/khjune6421/AuroraEngine/blob/941e17cfed3324151da9650b6199d3859f0d11a8/Engine/Animator.cpp#L125-L150">재생 시각 갱신 ↗</a><a href="https://github.com/khjune6421/AuroraEngine/blob/941e17cfed3324151da9650b6199d3859f0d11a8/Engine/Animator.cpp#L253-L322">본 순회와 자세 보간 ↗</a></p>
+      </section>
 
-      <h2>개발 중 사용한 Blender 변환 도구</h2>
-      <p>Blender 씬을 엔진에서 읽을 수 있는 JSON으로 내보내는 애드온을 만들고 레벨을 베이킹했습니다. 이후 씬 구성을 단순화하면서 이 익스포터와 Assimp 기반 텍스처 추출 코드는 제거했습니다.</p>
+      <section id="part-3">
+        <h2>사격과 대시에 반응하는 후처리</h2>
+        <p>두 색상 변환표(LUT)의 결과를 섞는 비율을 조정해 씬 전환과 사격 순간에 색감이 변하도록 했습니다. 대시 방향에 따라 방사형 블러를 적용하고, 적이 사망하면 디졸브 효과로 사라지게 했습니다. 보스는 남은 체력에 따라 표면의 균열이 드러납니다.</p>
+        <p>파티클에는 카메라를 향해 면을 돌리는 빌보딩과 텍스처의 여러 프레임을 순서대로 보여 주는 플립북을 구현했습니다.</p>
+      </section>
 
-      <h2>엔진 위에서 만든 게임</h2>
-      <p>총과 적, 보스의 행동을 유한 상태 머신으로 구현했습니다. 타이틀에서 플레이를 거쳐 결과 화면으로 이어지는 흐름과 점수, 등급, 랭킹 표시도 맡았습니다.</p>
+      <section id="part-4">
+        <h2>UI와 레벨을 게임에 가져오는 과정</h2>
+        <p>ImGui 에디터에서 버튼, 슬라이더, 텍스트와 패널을 배치하고 저장할 수 있게 했습니다. 버튼은 위치와 모양 외에 클릭 시 호출할 함수의 연결 정보도 직렬화했습니다. 화면에 그릴 때는 깊이 순서와 알파 블렌딩을 적용했습니다.</p>
+        <p>Blender 씬을 엔진에서 읽을 수 있는 JSON으로 내보내는 애드온을 만들고 레벨을 베이킹했습니다. 이후 씬 구성을 단순화하면서 이 익스포터와 Assimp 기반 텍스처 추출 코드는 제거했습니다.</p>
+      </section>
+
+      <section id="part-5">
+        <h2>엔진 위에서 만든 게임</h2>
+        <p>총과 적, 보스의 행동을 유한 상태 머신으로 구현했습니다. 타이틀에서 플레이를 거쳐 결과 화면으로 이어지는 흐름과 점수, 등급, 랭킹 표시도 맡았습니다.</p>
+      </section>
+
       <a class="back" href="../portfolio/#aurora">← 작업물 목록</a>
     </main>
 

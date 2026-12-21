@@ -10,7 +10,7 @@
     <meta property="og:description" content="Win32와 GDI로 구현한 2D 러닝 게임 모작 · C++ · Win32 · GDI" />
     <meta property="og:image" content="https://hyojeb1.github.io/assets/gdi-geometrydash-poster.jpg" />
     <link rel="stylesheet" href="../style.css" />
-    <link rel="stylesheet" href="./works.css?v=2" />
+    <link rel="stylesheet" href="./works.css?v=3" />
   </head>
   <body>
     <header class="site-header">
@@ -23,15 +23,35 @@
       <h1>GDI Geometry Dash</h1>
       <p>Win32와 GDI로 구현한 2D 러닝 게임 모작</p>
       <p class="meta">2025.06 · 개인 프로젝트 · 게임인재원 과제</p>
+      <p class="role">개인 과제로 윈도우 메시지 처리부터 게임 루프, 충돌 판정과 화면 출력까지 구현했습니다.</p>
       <p class="tech">C++ · Win32 · GDI</p>
       <img width="480" loading="lazy" src="../assets/gdi-geometrydash-poster.jpg" alt="GDI Geometry Dash 플레이 화면" />
       <p class="links"><a href="https://www.youtube.com/watch?v=KXAEtupydck">플레이 영상</a><a href="https://github.com/hyojeb1/GDI_GeometryDash">GitHub</a></p>
 
-      <h2>화면 깜빡임과 더블 버퍼링</h2>
-      <p>스페이스바로 장애물을 뛰어넘고 목표 점수에 도달하면 클리어하는 게임입니다. 윈도우 메시지를 처리하면서 입력과 화면 갱신을 게임 루프에 연결했습니다. 화면이 깜빡이는 문제는 프레임을 별도 버퍼에 그린 뒤 한 번에 화면으로 옮겨 해결했습니다.</p>
+      <section>
+        <h2>윈도우 메시지와 게임 프레임을 한 루프에서 처리하기</h2>
+        <p>스페이스바를 눌러 장애물을 뛰어넘고 목표 점수에 도달하면 클리어하는 개인 과제입니다. 키 입력이 없는 동안에도 장애물은 움직여야 합니다. 그래서 메시지가 올 때까지 기다리지 않고 PeekMessage로 대기 중인 메시지를 확인합니다.</p>
+        <p>메시지를 처리하고 게임을 갱신할 차례가 오면 현재 씬의 로직을 실행하고 화면을 그립니다. 고정 주기로 실행하는 작업은 경과 시간을 누적해 200ms마다 한 번씩 호출합니다. 예를 들어 450ms가 쌓이면 두 번 처리하고 나머지 50ms를 다음 갱신에 남깁니다.</p>
+        <p class="links"><a href="https://github.com/hyojeb1/GDI_GeometryDash/blob/18cccba4b7c7d8ebf41ec1af894be2cbee131ea5/MyGameFramework/MyFirstWndGame.cpp#L88-L118">메시지 루프 ↗</a><a href="https://github.com/hyojeb1/GDI_GeometryDash/blob/18cccba4b7c7d8ebf41ec1af894be2cbee131ea5/MyGameFramework/MyFirstWndGame.cpp#L186-L210">프레임 갱신 코드 ↗</a></p>
+      </section>
 
-      <h2>실행 환경에 따라 달라지는 오브젝트 생성</h2>
-      <p>다른 컴퓨터에서 실행했을 때 오브젝트가 생성되는 시점이 어긋났습니다. 프레임마다 오브젝트를 만들고 폐기하던 구조를 돌아보며, 오브젝트를 재사용하는 풀링과 배경을 한 장으로 합치는 방식을 개선안으로 검토했습니다.</p>
+      <section>
+        <h2>깜빡임을 줄인 더블 버퍼링</h2>
+        <p>배경과 캐릭터를 화면에 차례로 그리면 한 프레임을 완성하기 전의 모습이 보일 수 있습니다. 이를 막기 위해 화면과 호환되는 메모리 장치 컨텍스트와 비트맵을 만들고, 현재 씬에 메모리 쪽 그리기 대상을 전달했습니다.</p>
+        <table>
+          <caption>화면 한 장이 만들어지는 순서</caption>
+          <tr><th scope="row">준비</th><td>화면 크기의 비트맵을 메모리 장치 컨텍스트에 연결합니다.</td></tr>
+          <tr><th scope="row">그리기</th><td>현재 씬이 배경, 장애물과 캐릭터를 메모리 비트맵에 그립니다.</td></tr>
+          <tr><th scope="row">출력</th><td>BitBlt로 완성된 비트맵을 화면에 한 번에 복사합니다.</td></tr>
+        </table>
+        <p class="links"><a href="https://github.com/hyojeb1/GDI_GeometryDash/blob/18cccba4b7c7d8ebf41ec1af894be2cbee131ea5/MyGameFramework/MyFirstWndGame.cpp#L47-L50">버퍼 생성 ↗</a><a href="https://github.com/hyojeb1/GDI_GeometryDash/blob/18cccba4b7c7d8ebf41ec1af894be2cbee131ea5/MyGameFramework/MyFirstWndGame.cpp#L202-L210">화면 출력 ↗</a></p>
+      </section>
+
+      <section>
+        <h2>다른 컴퓨터에서 드러난 한계</h2>
+        <p>다른 컴퓨터에서 실행했을 때 오브젝트가 생성되는 시점이 어긋났습니다. 프레임마다 오브젝트를 만들고 폐기하던 구조를 돌아보며, 오브젝트를 재사용하는 풀링과 배경을 한 장으로 합치는 방식을 개선안으로 검토했습니다.</p>
+      </section>
+
       <a class="back" href="../portfolio/#gdi-geometrydash">← 작업물 목록</a>
     </main>
 

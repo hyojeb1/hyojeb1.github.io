@@ -38,3 +38,43 @@
 .detail video { aspect-ratio: 16 / 9; background: var(--text); }
 .detail h2 { margin-top: 36px; }
 .detail .links { color: var(--text-2); }
+.detail .role {
+  border-left: 4px solid var(--accent);
+  padding-left: 12px;
+  margin-block: 16px;
+}
+.detail nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: 20px;
+  font-size: 14px;
+  text-underline-offset: 4px;
+}
+.detail section { scroll-margin-top: 24px; }
+.detail section + section { border-top: 1px solid var(--line); margin-top: 36px; }
+.detail section .links { margin-top: 18px; }
+.detail table {
+  width: 100%;
+  margin-block: 20px;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 15px;
+  line-height: 1.65;
+}
+.detail caption {
+  padding: 10px 12px;
+  text-align: left;
+  background: var(--fill);
+  font-family: var(--title);
+}
+.detail th, .detail td {
+  padding: 12px;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+}
+.detail th { width: 30%; font-weight: 400; font-family: var(--title); }
+@media (max-width: 540px) {
+  .detail th, .detail td { padding: 10px 5px; }
+  .detail th { width: 32%; }
+}
