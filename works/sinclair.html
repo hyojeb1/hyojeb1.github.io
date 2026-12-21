@@ -4,15 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Sinclair · 장효제</title>
-    <meta
-      name="description"
-      content="Direct2D 위에 3주 만에 올린 UI 중심 성장 게임. 씬과 UI 골격을 맡아 입력을 컴포넌트로 분리하고 대사를 파일로 뺐습니다."
-    />
+    <meta name="description" content="강화와 합성으로 세 세대의 결말을 결정하는 성장 게임 · UI 컴포넌트와 씬 전환 구현" />
     <link rel="icon" href="../assets/profile_icon.png" />
     <meta property="og:title" content="Sinclair · 장효제" />
-    <meta property="og:description" content="Direct2D 위에 3주 만에 올린 UI 중심 성장 게임. 씬과 UI 골격을 맡아 입력을 컴포넌트로 분리하고 대사를 파일로 뺐습니다." />
-    <meta property="og:image" content="https://hyojeb1.github.io/assets/profile_icon.png" />
+    <meta property="og:description" content="강화와 합성으로 세 세대의 결말을 결정하는 성장 게임 · UI 컴포넌트와 씬 전환 구현" />
+    <meta property="og:image" content="https://hyojeb1.github.io/assets/sinclair-poster.jpg" />
     <link rel="stylesheet" href="../style.css" />
+    <link rel="stylesheet" href="./works.css" />
   </head>
   <body>
     <header class="site-header">
@@ -21,56 +19,23 @@
     </header>
 
     <main class="detail">
-      <a class="meta back" href="../portfolio/#works">← 작업물</a>
-
+      <a class="back" href="../portfolio/#sinclair">← 작업물 목록</a>
       <h1>Sinclair</h1>
-      <p class="meta">
-        팀 7인 (기획 3 · 프밍 4) · 2025.07.25 ~ 08.14 · UI 프레임워크 · 씬 흐름
-      </p>
+      <p>강화와 합성으로 세 세대의 결말을 결정하는 성장 게임</p>
+      <p class="meta">2025.07 ~ 08 · 7인 · 프로그래머 4명, 기획 3명 · 3주</p>
+      <p class="tech">C++ · Direct2D · Win32 · FMOD</p>
+      <img loading="lazy" src="../assets/sinclair-poster.jpg" alt="Sinclair 플레이 화면" />
+      <p class="links"><a href="https://www.youtube.com/watch?v=eOWUmTv5ZsQ&amp;t=1097s">플레이 영상</a><a href="https://github.com/earltrash/Sinclair">GitHub</a></p>
 
-      <div class="media">
-        <img src="../assets/sinclair-poster.jpg" alt="Sinclair 플레이 화면" />
-      </div>
+      <h2>버튼에서 마우스 입력 분리</h2>
+      <p>처음에는 버튼만 마우스 입력을 받았습니다. 저는 입력 처리를 MouseListenerComponent로 옮겨 클릭이 필요한 다른 오브젝트에도 붙일 수 있게 했습니다. 버튼, 배경, 텍스트 컴포넌트를 만들고 위치를 상대 좌표로 계산하도록 바꿨습니다.</p>
 
-      <p class="body">
-        상용 엔진 없이 Direct2D 위에 3주 만에 올린 UI 중심 성장 게임입니다.
-        튜토리얼에서 클릭으로 규칙을 익힌 뒤 인벤토리 · 강화 · 합성으로 스탯을
-        올리고, Sinclair 1세부터 3세까지 세 번을 플레이하며 조건에 따라 엔딩이
-        갈립니다. 저는 씬과 UI 골격을 맡았습니다.
-      </p>
-      <p class="body">
-        초기 구조는 버튼만 마우스 입력을 받았습니다. 클릭이 필요한 요소가 늘
-        때마다 버튼인 척하는 오브젝트를 만들어야 했고, 좌표도 절대값이라 창
-        크기가 바뀌면 배치가 어긋났습니다. 입력을 MouseListenerComponent로
-        떼어내 어떤 오브젝트에든 붙게 하고, 좌표를 상대값으로 옮겼습니다.
-      </p>
-      <p class="body">
-        대사도 화면에 박혀 있었습니다. 텍스트 뱅크를 파일에서 읽도록 분리해
-        튜토리얼과 엔딩 문구를 코드 수정 없이 고칠 수 있게 했습니다. 그 위에
-        버튼 · 배경 · 텍스트 컴포넌트, 씬 전환과 페이드, 옵션 · 크레딧 창, 엔딩
-        분기와 누적 엔딩 기록을 얹었습니다.
-      </p>
-      <p class="body">
-        렌더 시작과 끝 호출이 씬마다 흩어져 있던 것도 코어로 옮겨 객체 생명주기를
-        한 곳에서 다루도록 정리했습니다.
-      </p>
+      <h2>세 세대의 엔딩 기록</h2>
+      <p>능력치, 명성, 직업에 따른 엔딩 조건과 문구를 탭으로 구분한 TSV 파일에서 읽도록 구현했습니다. 엔딩을 판정하면 문구 속 세대 표시를 현재 세대로 바꾸고, 기록 화면에서는 지금까지 본 엔딩을 차례로 보여 줍니다.</p>
 
-      <ul class="tags">
-        <li>direct2d</li>
-        <li>c++</li>
-        <li>win32</li>
-      </ul>
-
-      <p class="out">
-        <a
-          href="https://www.youtube.com/watch?v=eOWUmTv5ZsQ&t=1097s"
-          rel="noreferrer noopener"
-          >플레이 영상 ↗</a
-        >
-        <a href="https://github.com/earltrash/Sinclair" rel="noreferrer noopener"
-          >earltrash/Sinclair ↗</a
-        >
-      </p>
+      <h2>씬 전환과 빌드 통합</h2>
+      <p>타이틀, 튜토리얼, 게임, 엔딩과 기록 화면을 연결하고 전환 시 페이드 효과를 적용했습니다. 팀의 작업 브랜치를 병합하고 릴리스 빌드를 통합하는 일도 맡았습니다.</p>
+      <a class="back" href="../portfolio/#sinclair">← 작업물 목록</a>
     </main>
 
     <footer class="site-footer" id="contact">

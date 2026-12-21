@@ -1,0 +1,32 @@
+.detail {
+  max-width: 720px;
+  margin-inline: auto;
+  font-size: 16px;
+  line-height: 1.8;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.back {
+  display: inline-block;
+  margin-bottom: 24px;
+  color: var(--text-2);
+  font-size: 14px;
+  text-underline-offset: 4px;
+}
+
+.back:last-child { margin: 36px 0 0; }
+.detail :is(h1, h2) + p, .detail p + p { margin-top: 12px; }
+.detail .meta, .tech { font: 13px/1.6 var(--meta); color: var(--text-2); }
+.detail .tech { margin-top: 4px; }
+.detail > :is(video, img) {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 24px 0 16px;
+  border-radius: var(--radius);
+}
+
+.detail video { aspect-ratio: 16 / 9; background: var(--text); }
+.detail h2 { margin-top: 36px; }
+.detail .links { color: var(--text-2); }

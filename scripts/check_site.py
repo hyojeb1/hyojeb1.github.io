@@ -54,7 +54,12 @@ def main():
             reference(script, url)
     assert (ROOT / '.nojekyll').resolve() in tracked, '.nojekyll keeps Pages from dropping _-prefixed files'
     portfolio = (ROOT / 'portfolio/index.html').read_text(encoding='utf-8')
-    assert portfolio.count('<article ') == 6, 'All six portfolio cards must survive'
+    projects = ('dog', 'aurora', 'sinclair', 'rescue-strike', 'gdi-geometrydash', 'rhythm-console')
+    for slug in projects:
+        assert f'id="{slug}"' in portfolio and f'href="../works/{slug}.html"' in portfolio, slug
+        detail = (ROOT / 'works' / f'{slug}.html').read_text(encoding='utf-8')
+        assert f'href="../portfolio/#{slug}"' in detail, f'Missing return link for {slug}'
+    assert 'href="./resume.pdf"' in portfolio, 'Missing resume link'
     for detail in (ROOT / 'works').glob('*.html'):
         assert '../index.html#works' not in detail.read_text(encoding='utf-8'), 'Stale portfolio return link'
     # 헤더·푸터는 빌드 없이 페이지마다 복사돼 있다. 현재 페이지 표시만 빼고 모두 같아야 한다.

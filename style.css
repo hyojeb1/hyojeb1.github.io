@@ -102,16 +102,12 @@ a {
 .label,
 .meta,
 .nav,
-.tags,
-.links,
-.out {
+.links {
   font: 400 12px/1.5 var(--meta);
   color: var(--text-3);
 }
 
-.meta,
-.tags,
-.out {
+.meta {
   font-size: 11px;
 }
 
@@ -156,8 +152,7 @@ a {
 }
 
 /* 노랑 면에는 검정 글자, 검정 면에는 노랑 글자. 이 반전만 쓴다. */
-.links a:hover,
-a.badge:hover {
+.links a:hover {
   background: var(--text);
   border-color: var(--text);
   color: var(--accent);
@@ -206,280 +201,7 @@ a.badge:hover {
   color: var(--text);
 }
 
-/* ---- [2] 히어로 ---- */
-
-.hero {
-  display: flex;
-  align-items: center;
-  gap: 28px;
-  padding-bottom: 72px;
-}
-
-.portrait {
-  flex: 0 0 220px;
-  width: 220px;
-  height: auto;
-  aspect-ratio: 3 / 4;
-  object-fit: cover;
-  background: var(--fill);
-  border-radius: 4px;
-}
-
-.hero-body {
-  min-width: 0;
-}
-
-.statement {
-  margin: 10px 0;
-  font-family: var(--title);
-  font-size: 21px;
-  font-weight: 400;
-  line-height: 1.45;
-  letter-spacing: -0.01em;
-}
-
-.lede {
-  max-width: 62ch;
-  color: var(--text-2);
-}
-
-/* 약력 — 기간 열을 맞춰 세로로 읽히게 한다. */
-.facts {
-  margin-top: 16px;
-  padding: 0;
-  list-style: none;
-}
-
-/* 기간 | 소속 | 부가값(학점 등). 세 번째 열은 비어 있어도 된다. */
-.facts li {
-  display: grid;
-  grid-template-columns: 128px 1fr auto;
-  gap: 10px;
-}
-
-/* 대비 하한(4.5:1)에 걸려 더 흐리게 할 수 없으므로,
-   소속을 진하게 올려 위계를 만든다. */
-.facts li span:nth-child(2) {
-  color: var(--text-2);
-}
-
-.hero .links {
-  margin-top: 18px;
-}
-
-/* ---- [3] 대표 작업 ---- */
-
-.card {
-  /* 미디어가 카드를 채운다. 글은 그 위에 뜬다. */
-  position: relative;
-  display: block;
-  aspect-ratio: 1 / 1;
-  border: 0.5px solid var(--line);
-  border-radius: var(--radius);
-  overflow: hidden;
-  text-decoration: none;
-  transition: border-color 150ms;
-}
-
-/* 미디어가 카드를 채우고, 글은 그 위에 칩으로 뜬다.
-   칩은 전부 불투명이라 배경 영상이 밝든 어둡든 대비가 보장된다. */
-.card-overlay {
-  position: absolute;
-  inset: 0;
-  padding: 12px;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  align-items: flex-start;
-  gap: 6px;
-}
-
-/* 제목이 실제 링크이고, ::after가 카드 전체를 덮어 어디를 눌러도 열린다.
-   <a> 중첩 없이 배지도 각자 링크로 산다. */
-.stretched {
-  text-decoration: none;
-}
-
-.stretched::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-}
-
-.card:hover .stretched {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.chip {
-  padding: 4px 10px;
-  border-radius: 6px;
-  background: var(--accent);
-  color: var(--text);
-}
-
-.chip.period {
-  font: 400 11px/1.5 var(--meta);
-}
-
-/* 미디어 — 파일이 없어도 회색 사각형이 자리를 지킨다 */
-
-.media {
-  position: absolute;
-  inset: 0;
-  background: var(--fill);
-}
-
-.media img,
-.media video {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  background: var(--fill);
-}
-
-
-/* 좌상단 배지 줄. 카드 링크(::after) 위에 얹혀야 눌린다. */
-.card-badges {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  z-index: 2;
-  pointer-events: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.badge {
-  padding: 3px 8px;
-  border-radius: 4px;
-  background: var(--bg);
-  border: 0.5px solid var(--line);
-  font: 400 11px/1.4 var(--meta);
-  color: var(--text-3);
-}
-
-.badge.is-pending {
-  border-style: dashed;
-}
-
-a.badge {
-  pointer-events: auto;
-  text-decoration: none;
-  transition: background-color 150ms, color 150ms, border-color 150ms;
-}
-
-.out {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.card-featured {
-  border: 2px solid var(--accent);
-}
-
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 0;
-  list-style: none;
-}
-
-.tags li {
-  padding: 3px 9px;
-  border-radius: 9999px;
-  background: var(--accent);
-  color: var(--text);
-}
-
-/* 대표·보조가 한 그리드에 산다. 대표는 2×2, 보조는 1×1.
-   카드는 시간순으로 놓고, 남는 칸은 비워 둔다. */
-.grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--gap);
-}
-
-/* 대표는 가로 2칸, 높이는 보조 카드와 같은 한 칸.
-   2.07 = (2칸 + 간격) / 1칸. 옆칸이 비어도 높이가 어긋나지 않게 직접 건다. */
-.card-featured {
-  grid-column: span 2;
-  aspect-ratio: 2.07 / 1;
-}
-
-.card-side:hover {
-  border-color: var(--text-3);
-}
-
-/* 액센트를 형광펜처럼. 글자는 어둡게 유지해 대비를 지킨다. */
-.out a {
-  text-decoration: underline;
-  text-decoration-color: var(--accent);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 3px;
-  transition: background-color 150ms;
-}
-
-.out a:hover {
-  background-color: var(--accent);
-}
-
-/* ---- 상세 페이지 ---- */
-
-.detail {
-  max-width: 720px;
-  margin-inline: auto;
-}
-
-.back {
-  display: inline-block;
-  margin-bottom: 28px;
-  text-decoration: none;
-}
-
-.back:hover {
-  color: var(--text);
-}
-
-.detail h1 {
-  letter-spacing: -0.01em;
-}
-
-.detail .meta {
-  margin-top: 8px;
-}
-
-.detail .media {
-  margin: 24px 0;
-  border: 0.5px solid var(--line);
-  border-radius: var(--radius);
-  overflow: hidden;
-}
-
-/* 상세에서는 자르지 않는다. 여기가 전문을 읽는 자리다. */
-.detail .body {
-  display: block;
-  max-width: none;
-  overflow: visible;
-  color: var(--text);
-}
-
-.detail .body + .body {
-  margin-top: 16px;
-}
-
-.detail .tags,
-.detail .out {
-  margin-top: 24px;
-  padding-top: 0;
-}
-
-/* ---- [4] 푸터 ---- */
+/* ---- 푸터 ---- */
 
 .site-footer {
   margin-top: 72px;
@@ -487,35 +209,8 @@ a.badge {
   border-top: 2px solid var(--accent);
 }
 
-/* ---- 반응형 ---- */
 
-@media (max-width: 900px) {
-  .grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (max-width: 600px) {
-  .grid {
-    grid-template-columns: 1fr;
-  }
-
-  /* 1열에서는 2칸을 걸칠 곳이 없다. 미디어와 칩이 모두 절대 위치라
-     비율을 풀면 카드 높이가 0이 된다. 반드시 비율을 준다. */
-  .card,
-  .card-featured {
-    grid-column: auto;
-    aspect-ratio: 16 / 9;
-  }
-
-  .hero {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 20px;
-  }
-
-  .portrait {
-    flex-basis: auto;
-    width: 160px;
-  }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .links a, .nav a { transition: none; }
 }

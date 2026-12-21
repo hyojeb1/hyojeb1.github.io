@@ -3,13 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>장효제 · 게임 클라이언트 / 엔진</title>
-    <meta name="description" content="장효제 포트폴리오." />
+    <title>장효제 · 게임 클라이언트 / 엔진 프로그래머</title>
+    <meta name="description" content="Unreal Engine 5 게임 시스템과 DirectX 11 자체 엔진 개발 경험을 소개합니다." />
     <link rel="icon" href="../assets/profile_icon.png" />
-    <meta property="og:title" content="장효제 · 게임 클라이언트 / 엔진" />
-    <meta property="og:description" content="장효제 포트폴리오." />
-    <meta property="og:image" content="https://hyojeb1.github.io/assets/profile_icon.png" />
+    <meta property="og:title" content="장효제 · 게임 클라이언트 / 엔진 프로그래머" />
+    <meta property="og:description" content="Unreal Engine 5 게임 시스템과 DirectX 11 자체 엔진 개발 경험을 소개합니다." />
+    <meta property="og:image" content="https://hyojeb1.github.io/assets/dog-poster.jpg" />
     <link rel="stylesheet" href="../style.css" />
+    <link rel="stylesheet" href="./portfolio.css" />
   </head>
   <body>
     <header class="site-header">
@@ -17,206 +18,139 @@
       <nav class="nav" aria-label="주요 콘텐츠"><a href="/portfolio/" aria-current="page">포트폴리오</a><a href="/travel/">여행</a><a href="/tool/">도구</a><a href="/wiki/">위키</a></nav>
     </header>
 
-    <main id="top">
-      <!-- [2] 히어로 -->
-      <section class="hero" id="about">
-        <img
-          class="portrait"
-          src="../assets/profile.jpg"
-          alt="장효제 프로필 사진"
-          width="168"
-          height="224"
-        />
-        <div class="hero-body">
-          <p class="label">게임 클라이언트 / 엔진</p>
-          <p class="statement">
-            엔진을 바닥부터 올리고, 그 위에서 팀이 저를 기다리지 않게 만듭니다.
-          </p>
-          <p class="lede">
-            DirectX 11과 Direct2D로 엔진을 직접 만들었고, 언리얼에서는 게임
-            시스템과 UI 아키텍처를 맡았습니다. 반복해서 요청받는 일은 기획자가
-            직접 고칠 수 있는 도구로 만들어 넘깁니다.
-          </p>
-          <ul class="meta facts">
-            <li><span>2020.03~</span><span>동국대학교 컴퓨터공학</span><span>3.38/4.5</span></li>
-            <li><span>2020.09~2022.08</span><span>공군 통신병</span></li>
-            <li><span>2025.01~</span><span>게임인재원 7기</span></li>
-          </ul>
+    <main>
+      <section class="intro">
+        <img src="../assets/profile.jpg" width="144" height="192" alt="장효제 프로필 사진" />
+        <div>
+          <p class="label">게임 클라이언트 / 엔진 프로그래머</p>
+          <h1>장효제</h1>
+          <p>Unreal Engine 5로 협동 액션 RPG의 스트리밍 시스템과 UI를 개발했습니다.
+            DirectX 11 기반 자체 엔진에서는 애니메이션과 후처리를 구현했습니다.
+            기획자가 대사를 편집하고 아티스트가 레벨을 내보낼 수 있는 도구도 만들었습니다.</p>
           <p class="links">
+            <a href="./resume.pdf" download="장효제-이력서.pdf">이력서 PDF</a>
             <a href="mailto:gywpjang@naver.com">gywpjang@naver.com</a>
-            <a href="https://github.com/hyojeb1" rel="noreferrer noopener"
-              >github</a
-            >
-            <a
-              href="https://www.linkedin.com/in/hyoje-jang-645853227/"
-              rel="noreferrer noopener"
-              >linkedin</a
-            >
-            <a href="https://www.youtube.com/@hyojeb1" rel="noreferrer noopener"
-              >youtube</a
-            >
+            <a href="https://github.com/hyojeb1">GitHub</a>
+            <a href="https://www.linkedin.com/in/hyoje-jang-645853227/">LinkedIn</a>
+            <a href="https://www.youtube.com/@hyojeb1">YouTube</a>
           </p>
-
         </div>
       </section>
 
-      <!-- [3] 작업물 -->
       <section id="works">
-        <h2 class="section-label">작업물</h2>
-
-        <!-- 대표 카드 — 한 과정의 마무리. 최신이 위. -->
-        <div class="grid">
-          <article class="card card-featured">
-            <div class="media">
-              <video
-                poster="../assets/dog-poster.jpg"
-                muted
-                loop
-                playsinline
-                preload="none"
-                aria-label="D.O.G 플레이 영상"
-              >
-                <source src="../assets/dog.mp4" type="video/mp4" />
-              </video>
-            </div>
-            <div class="card-badges">
-              <span class="badge is-pending">플레이 버전</span>
-            </div>
-            <div class="card-overlay">
-              <h3 class="chip"><a class="stretched" href="../works/dog.html">D.O.G. · Donation, O Goddess</a></h3>
-              <p class="chip period">2026.04 ~</p>
-              <ul class="tags">
-                <li>unreal engine 5</li>
-                <li>c++</li>
-                <li>commonui</li>
+        <h2 class="section-label">대표 프로젝트</h2>
+        <div class="pair">
+          <article id="dog">
+            <video controls playsinline preload="none" poster="../assets/dog-poster.jpg" src="../assets/dog.mp4" aria-label="D.O.G. · Donation, O Goddess 플레이 영상"></video>
+            <div>
+              <p class="meta">2026.04 ~ 2026.11 · 10인 · 지스타 2026 출품</p>
+              <h3><a href="../works/dog.html">D.O.G. · Donation, O Goddess</a></h3>
+              <p>이집트 신화 속 신들이 채팅과 후원으로 참여하는 협동 액션 RPG</p>
+              <ul>
+                <li>게임 내 사건에 반응하는 신 채팅과 미션 시스템 구현</li>
+                <li>CommonUI 기반 화면 구조와 미션·상태이상 HUD 개발</li>
+                <li>기획자용 대사·미션 편집기와 CSV 검증기 제작</li>
+                <li>후원 메시지 음성 합성과 한국어 낭독 처리</li>
               </ul>
+              <p class="tech">C++ · Unreal Engine 5 · GAS · CommonUI · Python</p>
+              <p class="links"><a href="../works/dog.html" aria-label="D.O.G. · Donation, O Goddess 상세 보기">상세 보기</a></p>
             </div>
           </article>
-          <article class="card card-featured">
-            <div class="media">
-              <video
-                poster="../assets/DeadOnBeat-poster.png"
-                muted
-                loop
-                playsinline
-                preload="none"
-                aria-label="Aurora Engine에서 Dead On Beat 구동 영상"
-              >
-                <source src="../assets/DeadOnBeat.mp4" type="video/mp4" />
-              </video>
-            </div>
-            <div class="card-badges">
-              <a class="badge" href="https://dwawawa.itch.io/dead-on-beat" rel="noreferrer noopener">플레이 버전 ↗</a>
-              <a class="badge" href="https://github.com/khjune6421/AuroraEngine" rel="noreferrer noopener">github ↗</a>
-            </div>
-            <div class="card-overlay">
-              <h3 class="chip"><a class="stretched" href="../works/aurora.html">Aurora Engine · Dead On Beat</a></h3>
-              <p class="chip period">2025.12 ~ 2026.03</p>
-              <ul class="tags">
-                <li>directx 11</li>
-                <li>c++</li>
-                <li>hlsl</li>
+          <article id="aurora">
+            <video controls playsinline preload="none" poster="../assets/DeadOnBeat-poster.png" src="../assets/DeadOnBeat.mp4" aria-label="Aurora Engine · Dead On Beat 플레이 영상"></video>
+            <div>
+              <p class="meta">2025.12 ~ 2026.02 · 프로그래머 3명 · 2026.03 유지보수</p>
+              <h3><a href="../works/aurora.html">Aurora Engine · Dead On Beat</a></h3>
+              <p>DirectX 11 기반 자체 3D 엔진과 이 엔진으로 만든 리듬 슈팅 게임</p>
+              <ul>
+                <li>스키닝 애니메이션과 동작 간 블렌딩 구현</li>
+                <li>LUT 색 보정, 디졸브, 방사형 블러와 파티클 구현</li>
+                <li>Blender 씬 변환 도구 개발</li>
+                <li>ImGui 기반 UI 에디터와 직렬화 구현</li>
               </ul>
-            </div>
-          </article>
-          <article class="card card-side">
-            <div class="media">
-              <img src="../assets/press_gamescom2025.jpg" alt="게임스컴 2025 현장" />
-            </div>
-            <div class="card-overlay">
-              <h3 class="chip"><a class="stretched" href="https://www.thisisgame.com/articles/401506" rel="noreferrer noopener">게임스컴 2025 · 게임인재원</a></h3>
-              <p class="chip period">2025.08.22</p>
-              <ul class="tags">
-                <li>디스이즈게임</li>
-              </ul>
-            </div>
-          </article>
-          <article class="card card-featured">
-            <div class="media">
-              <img src="../assets/sinclair-poster.jpg" alt="Sinclair 플레이 화면" />
-            </div>
-            <div class="card-badges">
-              <a class="badge" href="https://github.com/earltrash/Sinclair" rel="noreferrer noopener">github ↗</a>
-              <a class="badge" href="https://www.youtube.com/watch?v=eOWUmTv5ZsQ&t=1097s" rel="noreferrer noopener">youtube ↗</a>
-            </div>
-            <div class="card-overlay">
-              <h3 class="chip"><a class="stretched" href="../works/sinclair.html">Sinclair</a></h3>
-              <p class="chip period">2025.07 ~ 08</p>
-              <ul class="tags">
-                <li>direct2d</li>
-                <li>c++</li>
-                <li>win32</li>
-              </ul>
-            </div>
-          </article>
-          <article class="card card-side">
-            <div class="media">
-              <img src="../assets/gdi-geometrydash-poster.jpg" alt="GDI Geometry Dash 플레이 화면" />
-            </div>
-            <div class="card-badges">
-              <a class="badge" href="https://github.com/hyojeb1/GDI_GeometryDash" rel="noreferrer noopener">github ↗</a>
-              <a class="badge" href="https://www.youtube.com/watch?v=KXAEtupydck" rel="noreferrer noopener">youtube ↗</a>
-            </div>
-            <div class="card-overlay">
-              <h3 class="chip"><a class="stretched" href="../works/gdi-geometrydash.html">GDI Geometry Dash</a></h3>
-              <p class="chip period">2025.06</p>
-              <ul class="tags">
-                <li>c++</li>
-                <li>win32 gdi</li>
-              </ul>
-            </div>
-          </article>
-          <article class="card card-side">
-            <div class="media">
-              <img src="../assets/rhythm-console-poster.jpg" alt="눈치박치 콘솔 리듬게임 플레이 화면" />
-            </div>
-            <div class="card-badges">
-              <a class="badge" href="https://github.com/jinys0527/RhythmHeaven" rel="noreferrer noopener">github ↗</a>
-              <a class="badge" href="https://www.youtube.com/watch?v=wPuPFiHqEC0" rel="noreferrer noopener">youtube ↗</a>
-            </div>
-            <div class="card-overlay">
-              <h3 class="chip"><a class="stretched" href="../works/rhythm-console.html">눈치박치</a></h3>
-              <p class="chip period">2025.06</p>
-              <ul class="tags">
-                <li>c++</li>
-                <li>콘솔</li>
-              </ul>
+              <p class="tech">C++ · DirectX 11 · HLSL · Assimp · ImGui</p>
+              <p class="links"><a href="../works/aurora.html" aria-label="Aurora Engine · Dead On Beat 상세 보기">상세 보기</a><a href="https://dwawawa.itch.io/dead-on-beat">게임 플레이</a><a href="https://github.com/khjune6421/AuroraEngine">GitHub</a></p>
             </div>
           </article>
         </div>
       </section>
 
+      <section id="projects">
+        <h2 class="section-label">프로젝트</h2>
+        <div class="pair">
+          <article id="sinclair">
+            <img loading="lazy" src="../assets/sinclair-poster.jpg" alt="Sinclair 플레이 화면" />
+            <div>
+              <p class="meta">2025.07 ~ 08 · 7인 · 3주</p>
+              <h3><a href="../works/sinclair.html">Sinclair</a></h3>
+              <p>강화와 합성으로 세 세대의 결말을 결정하는 성장 게임</p>
+              <ul>
+                <li>UI 컴포넌트와 씬 전환 구현</li>
+                <li>TSV 기반 엔딩 판정과 누적 기록 개발</li>
+                <li>브랜치 병합과 릴리스 빌드 통합</li>
+              </ul>
+              <p class="tech">C++ · Direct2D · Win32 · FMOD</p>
+              <p class="links"><a href="../works/sinclair.html" aria-label="Sinclair 상세 보기">상세 보기</a><a href="https://www.youtube.com/watch?v=eOWUmTv5ZsQ&amp;t=1097s">플레이 영상</a><a href="https://github.com/earltrash/Sinclair">GitHub</a></p>
+            </div>
+          </article>
+          <article id="rescue-strike">
+            <img loading="lazy" src="../assets/rescue-strike.png" alt="Operation Rescue Strike 표지" />
+            <div>
+              <p class="meta">2025 · 팀 프로젝트 · 게임인재원 내 2등</p>
+              <h3><a href="../works/rescue-strike.html">Operation Rescue Strike</a></h3>
+              <p>분대원 네 명의 위치와 사격 각도를 조작하는 2D 전술 슈팅 게임</p>
+              <ul>
+                <li>배경과 스테이지 담당</li>
+              </ul>
+              <p class="tech">C# · Unity · URP · Tilemap</p>
+              <p class="links"><a href="../works/rescue-strike.html" aria-label="Operation Rescue Strike 상세 보기">상세 보기</a><a href="https://www.youtube.com/watch?v=ir7AUB6EhA8">전체 플레이 영상</a></p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="other">
+        <h2 class="section-label">기타 작업물</h2>
+        <div class="pair">
+          <article id="gdi-geometrydash">
+            <div>
+              <p class="meta">2025.06 · 개인 프로젝트 · 게임인재원 과제</p>
+              <h3><a href="../works/gdi-geometrydash.html">GDI Geometry Dash</a></h3>
+              <p>Win32와 GDI로 구현한 2D 러닝 게임 모작</p>
+              <p class="tech">C++ · Win32 · GDI</p>
+              <p class="links"><a href="../works/gdi-geometrydash.html" aria-label="GDI Geometry Dash 상세 보기">상세 보기</a><a href="https://www.youtube.com/watch?v=KXAEtupydck">플레이 영상</a><a href="https://github.com/hyojeb1/GDI_GeometryDash">GitHub</a></p>
+            </div>
+          </article>
+          <article id="rhythm-console">
+            <div>
+              <p class="meta">2025.06 · 3인 · 약 1주</p>
+              <h3><a href="../works/rhythm-console.html">눈치박치</a></h3>
+              <p>리듬 세상의 Glee Club을 모작한 콘솔 리듬 게임</p>
+              <p class="tech">C++ · 콘솔</p>
+              <p class="links"><a href="../works/rhythm-console.html" aria-label="눈치박치 상세 보기">상세 보기</a><a href="https://www.youtube.com/watch?v=wPuPFiHqEC0">플레이 영상</a><a href="https://github.com/jinys0527/RhythmHeaven">GitHub</a></p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="section-label">대외 활동</h2>
+        <a class="press" href="https://www.thisisgame.com/articles/401506">
+          <img src="../assets/press_gamescom2025.jpg" loading="lazy" alt="" />
+          <span>게임스컴 2025 · 게임인재원<br />디스이즈게임 기사 보기 ↗</span>
+        </a>
+      </section>
+
+      <section>
+        <h2 class="section-label">학력 · 교육 · 자격</h2>
+        <p>동국대학교 컴퓨터공학전공 · 휴학</p>
+        <p>게임인재원 7기</p>
+        <p>정보처리기사 · 2026.09 취득</p>
+      </section>
     </main>
 
-    <!-- [4] 푸터 -->
     <footer class="site-footer" id="contact">
       <p class="links"><a href="mailto:gywpjang@naver.com">gywpjang@naver.com</a><a href="https://github.com/hyojeb1" rel="noreferrer noopener">GitHub</a></p>
     </footer>
-
-    <script>
-      // hover 재생은 CSS로 불가능해 최소 스크립트로 처리한다.
-      // 데스크톱: hover 시 재생 / 터치: 대표 카드만 자동 재생.
-      ;(function () {
-        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
-        if (matchMedia('(hover: hover)').matches) {
-          document.querySelectorAll('.card').forEach(function (card) {
-            var v = card.querySelector('video')
-            if (!v) return
-            card.addEventListener('pointerenter', function () {
-              v.play().catch(function () {})
-            })
-            card.addEventListener('pointerleave', function () {
-              v.pause()
-            })
-          })
-        } else {
-          var f = document.querySelector('.card-featured video')
-          if (f) {
-            f.autoplay = true
-            f.play().catch(function () {})
-          }
-        }
-      })()
-    </script>
   </body>
 </html>

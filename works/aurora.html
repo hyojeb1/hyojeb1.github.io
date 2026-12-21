@@ -4,15 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Aurora Engine · Dead On Beat · 장효제</title>
-    <meta
-      name="description"
-      content="DirectX 11 자체 엔진. 스키닝 애니메이션의 뒤틀림을 회전 보간 문제로 좁혀 해결하고, 그 위에 후처리를 게임 규칙에 연결했습니다."
-    />
+    <meta name="description" content="DirectX 11 기반 자체 3D 엔진과 이 엔진으로 만든 리듬 슈팅 게임 · 스키닝 애니메이션과 동작 간 블렌딩 구현" />
     <link rel="icon" href="../assets/profile_icon.png" />
     <meta property="og:title" content="Aurora Engine · Dead On Beat · 장효제" />
-    <meta property="og:description" content="DirectX 11 자체 엔진. 스키닝 애니메이션의 뒤틀림을 회전 보간 문제로 좁혀 해결하고, 그 위에 후처리를 게임 규칙에 연결했습니다." />
-    <meta property="og:image" content="https://hyojeb1.github.io/assets/profile_icon.png" />
+    <meta property="og:description" content="DirectX 11 기반 자체 3D 엔진과 이 엔진으로 만든 리듬 슈팅 게임 · 스키닝 애니메이션과 동작 간 블렌딩 구현" />
+    <meta property="og:image" content="https://hyojeb1.github.io/assets/DeadOnBeat-poster.png" />
     <link rel="stylesheet" href="../style.css" />
+    <link rel="stylesheet" href="./works.css" />
   </head>
   <body>
     <header class="site-header">
@@ -21,69 +19,31 @@
     </header>
 
     <main class="detail">
-      <a class="meta back" href="../portfolio/#works">← 작업물</a>
-
+      <a class="back" href="../portfolio/#aurora">← 작업물 목록</a>
       <h1>Aurora Engine · Dead On Beat</h1>
-      <p class="meta">
-        팀 7인 (기획 2 · 아트 2 · 프밍 3) · 2025.12 ~ 2026.03 · 애니메이션 ·
-        후처리 · 툴
-      </p>
+      <p>DirectX 11 기반 자체 3D 엔진과 이 엔진으로 만든 리듬 슈팅 게임</p>
+      <p class="meta">2025.12 ~ 2026.02 · 프로그래머 3명 · 2026.03 유지보수</p>
+      <p class="tech">C++ · DirectX 11 · HLSL · Assimp · ImGui</p>
+      <video controls playsinline preload="none" poster="../assets/DeadOnBeat-poster.png" src="../assets/DeadOnBeat.mp4" aria-label="Aurora Engine · Dead On Beat 플레이 영상"></video>
+      <p class="links"><a href="https://dwawawa.itch.io/dead-on-beat">게임 플레이</a><a href="https://github.com/khjune6421/AuroraEngine">GitHub</a></p>
 
-      <div class="media">
-        <video
-          poster="../assets/DeadOnBeat-poster.png"
-          controls
-          muted
-          loop
-          playsinline
-          preload="none"
-          aria-label="Aurora Engine에서 Dead On Beat 구동 영상"
-        >
-          <source src="../assets/DeadOnBeat.mp4" type="video/mp4" />
-        </video>
-      </div>
+      <h2>본의 변환을 화면에서 확인하기</h2>
+      <p>저는 스키닝 모델과 애니메이터를 구현했습니다. 모델을 불러온 뒤 메시가 크게 뒤틀리는 문제를 추적하면서 본과 관절을 화면에 표시하고, Assimp에서 읽은 행렬이 DirectXMath 연산을 거쳐 셰이더로 전달되는 과정을 점검했습니다.</p>
+      <p>행렬을 전치하는 시점을 모델을 읽을 때와 GPU에 전달할 때로 정리했습니다. 키프레임 사이의 회전은 쿼터니언 구면 보간(Slerp)으로 계산하고, 서로 다른 동작 사이에는 애니메이션 블렌딩을 적용했습니다. 강체 애니메이션도 같은 모델 경로에서 재생하도록 통합했습니다.</p>
 
-      <p class="body">
-        DirectX 11 위에 직접 올린 자체 엔진입니다. 스키닝 애니메이션을 붙이자
-        메시가 터졌고, 폭발을 잡은 뒤에도 관절이 뒤틀리는 증상이 남았습니다.
-      </p>
-      <p class="body">
-        데이터가 잘못됐다고 보고 모델 쪽을 먼저 건드렸지만 뒤틀림은
-        그대로였습니다. 남은 의심은 회전을 어떻게 섞고 있느냐였고, 키프레임
-        사이를 선형으로 보간하던 것을 구면보간으로 바꾸자 증상이 사라졌습니다.
-        원인이 파이프라인이 아니라 보간이었음을 확인한 뒤, 본 상수버퍼 정렬
-        문제와 FBX 익스포트 규칙까지 정리했습니다.
-      </p>
-      <p class="body">
-        애니메이션이 신뢰할 수 있는 토대가 되면서 그 위에 후처리를 얹을 수
-        있었습니다. LUT 크로스페이드는 두 색보정을 보간해 씬 전환과 비트에
-        맞추는 데 썼고, Dissolve는 적의 사망과 보스 체력에 연결했습니다. LUT는
-        아트팀이 직접 만들 수 있도록 가이드를 정리해 넘겼습니다.
-      </p>
-      <p class="body">
-        그 밖에 파티클(빌보딩 · 플립북), Blender 애셋 파이프라인과 레벨 베이킹,
-        ImGui 에디터의 Undo와 기즈모, UI 직렬화와 게임 흐름을 맡았습니다.
-      </p>
+      <h2>사격과 대시에 반응하는 후처리</h2>
+      <p>두 색상 변환표(LUT)의 결과를 섞는 비율을 조정해 씬 전환과 사격 순간에 색감이 변하도록 했습니다. 대시 방향에 따라 방사형 블러를 적용하고, 적이 사망하면 디졸브 효과로 사라지게 했습니다. 보스는 남은 체력에 따라 표면의 균열이 드러납니다.</p>
+      <p>파티클에는 카메라를 향해 면을 돌리는 빌보딩과 텍스처의 여러 프레임을 순서대로 보여 주는 플립북을 구현했습니다.</p>
 
-      <ul class="tags">
-        <li>directx 11</li>
-        <li>c++</li>
-        <li>hlsl</li>
-        <li>imgui</li>
-        <li>assimp</li>
-        <li>blender</li>
-      </ul>
+      <h2>UI 배치와 저장</h2>
+      <p>ImGui 에디터에서 버튼, 슬라이더, 텍스트와 패널을 배치하고 저장할 수 있게 했습니다. 버튼은 위치와 모양 외에 클릭 시 호출할 함수의 연결 정보도 직렬화했습니다. 화면에 그릴 때는 깊이 순서와 알파 블렌딩을 적용했습니다.</p>
 
-      <p class="out">
-        <a href="https://dwawawa.itch.io/dead-on-beat" rel="noreferrer noopener"
-          >itch.io에서 플레이 ↗</a
-        >
-        <a
-          href="https://github.com/khjune6421/AuroraEngine"
-          rel="noreferrer noopener"
-          >khjune6421/AuroraEngine ↗</a
-        >
-      </p>
+      <h2>개발 중 사용한 Blender 변환 도구</h2>
+      <p>Blender 씬을 엔진에서 읽을 수 있는 JSON으로 내보내는 애드온을 만들고 레벨을 베이킹했습니다. 이후 씬 구성을 단순화하면서 이 익스포터와 Assimp 기반 텍스처 추출 코드는 제거했습니다.</p>
+
+      <h2>엔진 위에서 만든 게임</h2>
+      <p>총과 적, 보스의 행동을 유한 상태 머신으로 구현했습니다. 타이틀에서 플레이를 거쳐 결과 화면으로 이어지는 흐름과 점수, 등급, 랭킹 표시도 맡았습니다.</p>
+      <a class="back" href="../portfolio/#aurora">← 작업물 목록</a>
     </main>
 
     <footer class="site-footer" id="contact">
